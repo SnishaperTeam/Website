@@ -53,10 +53,10 @@ const staticProjects = [
   },
   {
     id: 4,
-    title: 'Lumine-For-Android',
-    description: 'enimul 引擎驱动的 Clash 风格 Android 代理，VPN/TUN 管道 + GFWlist 智能分流',
+    title: 'Snishaper-Droid',
+    description: 'SniShaper 的 Android 客户端：snishaper-core 引擎 + VpnService TUN，TLS 分片 / DoH-ECH / NAT64，无需 root',
     category: '网络',
-    link: '/project/lumine',
+    link: '/project/snishaper-droid',
     external: false,
     managed: false,
     rawId: '',

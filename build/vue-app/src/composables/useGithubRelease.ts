@@ -157,55 +157,23 @@ export interface GroupedAsset {
   assets: ReleaseAsset[]
 }
 
-interface AssetGroupRule {
+// 分组规则本身存放在项目 data 配置（src/data/projects.ts 的 assetGroupRules），
+// 这里只负责按规则匹配；未命中的资产落入末尾的「其他资源」组。
+export interface AssetGroupRule {
   key: string
   icon: string
   title: string
   pattern: RegExp
 }
 
-const ASSET_GROUP_RULES: AssetGroupRule[] = [
-  {
-    key: 'win-installer',
-    icon: 'mdi:microsoft-windows',
-    title: 'Windows 安装程序 (exe)',
-    pattern: /^Snishaper-.*-(?:x64|x86|386|arm64)Setup\.exe$/i,
-  },
-  {
-    key: 'win-msix-bundle',
-    icon: 'mdi:package-variant-closed',
-    title: 'MSIX 混合架构包',
-    pattern: /^(?:dongle\..*\.7z|unsigned_.*\.msixbundle?)$/i,
-  },
-  {
-    key: 'win-portable',
-    icon: 'mdi:archive',
-    title: 'Windows 便携版 (7z)',
-    pattern: /^snishaper-windows-[\w-]+\.7z$/i,
-  },
-  {
-    key: 'linux-portable',
-    icon: 'mdi:linux',
-    title: 'Linux 便携版 (tar.gz)',
-    pattern: /^snishaper-linux-[\w-]+\.tar\.gz$/i,
-  },
-  {
-    key: 'cli',
-    icon: 'mdi:console-line',
-    title: 'CLI 命令行版 (7z)',
-    pattern: /^snishaper-cli-[\w-]+\.7z$/i,
-  },
-]
-
-// Every architecture the release pipeline publishes shows up automatically:
-// the rules match by name shape, never by a fixed architecture list, so a
-// new target needs no change here.
-export function groupAssets(assets: ReleaseAsset[] | undefined): GroupedAsset[] {
+// Rules match by name shape, never by a fixed architecture list, so a new
+// target needs no change here.
+export function groupAssets(assets: ReleaseAsset[] | undefined, rules: AssetGroupRule[]): GroupedAsset[] {
   if (!assets || !assets.length) return []
   const groups: GroupedAsset[] = []
   const claimed = new Set<string>()
 
-  for (const rule of ASSET_GROUP_RULES) {
+  for (const rule of rules) {
     const matched = assets.filter((a) => !claimed.has(a.name) && rule.pattern.test(a.name))
     if (!matched.length) continue
     matched.forEach((a) => claimed.add(a.name))

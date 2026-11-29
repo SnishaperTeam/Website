@@ -1,3 +1,5 @@
+import type { AssetGroupRule } from '@/composables/useGithubRelease'
+
 export interface ProjectFeature {
   icon: string
   title: string
@@ -125,6 +127,7 @@ export interface SoftwareProjectConfig {
   downloadFooter: string[]
   modalTitle: string
   downloadCards: DownloadCard[]
+  assetGroupRules?: AssetGroupRule[]
   extraLinks?: DownloadButton[]
 }
 
@@ -260,6 +263,22 @@ export const snishaperConfig: SoftwareProjectConfig = {
   downloadCta: '下载 Windows x64',
   downloadFooter: ['Windows 10/11', '图形界面', '开源项目'],
   modalTitle: '选择下载方式',
+  // 分类标准：按 release 资产命名形状分组（与发布流水线的产物一一对应），
+  // 未命中的资产由 groupAssets 兜底进「其他资源」。
+  assetGroupRules: [
+    { key: 'win-installer', icon: 'mdi:microsoft-windows', title: 'Windows 安装程序 (exe)', pattern: /^Snishaper-.+Setup\.exe$/i },
+    { key: 'win-msix', icon: 'mdi:package-variant-closed', title: 'MSIX 混合架构包 (zip / msixbundle)', pattern: /^(unsigned_)?dongle\..+\.(zip|7z|msixbundle)$/i },
+    { key: 'win-portable', icon: 'mdi:archive', title: 'Windows 便携版 (zip / 7z)', pattern: /^snishaper-windows-[\w-]+\.(zip|7z)$/i },
+    { key: 'win-update', icon: 'mdi:autorenew', title: 'Windows 增量更新包 (zip)', pattern: /-windows-[\w-]+-update\.zip$/i },
+    { key: 'linux-appimage', icon: 'mdi:linux', title: 'Linux AppImage', pattern: /\.appimage$/i },
+    { key: 'linux-deb', icon: 'mdi:linux', title: 'Linux deb 包', pattern: /\.deb$/i },
+    { key: 'linux-rpm', icon: 'mdi:linux', title: 'Linux rpm 包', pattern: /\.rpm$/i },
+    { key: 'linux-portable', icon: 'mdi:archive', title: 'Linux 便携版 (tar.gz)', pattern: /^snishaper-linux-[\w-]+\.tar\.gz$/i },
+    { key: 'cli', icon: 'mdi:console-line', title: 'CLI 命令行版', pattern: /^snishaper-cli-.+\.(zip|tar\.gz|7z)$/i },
+    { key: 'updater', icon: 'mdi:update', title: '更新器 (exe)', pattern: /^SniShaperUpdater-/i },
+    { key: 'updater-meta', icon: 'mdi:file-cog', title: '更新器元数据与签名', pattern: /^updater-(manifest|public-key)[\w.-]*\.(json|sig|txt)$/i },
+    { key: 'checksums', icon: 'mdi:file-check', title: '校验文件 (sha256)', pattern: /\.sha256$/i },
+  ],
   downloadCards: [
     {
       icon: 'mdi:microsoft-windows',
@@ -280,33 +299,33 @@ export const snishaperConfig: SoftwareProjectConfig = {
   ],
 }
 
-export const lumineConfig: SoftwareProjectConfig = {
-  id: 'lumine',
-  rootClass: 'lumine-page',
-  gradientClass: 'lumine-gradient',
-  versionTag: 'Android 原生应用 · F-Droid 已上架',
+export const snishaperDroidConfig: SoftwareProjectConfig = {
+  id: 'snishaper-droid',
+  rootClass: 'snishaper-page',
+  gradientClass: 'snip-gradient',
+  versionTag: 'Android 原生客户端',
   showStars: true,
-  fallbackVersion: '0.1.8',
-  title: 'Lumine-For-Android',
-  headline: 'Android 上的 Clash 风格代理',
-  subtitle: 'enimul 引擎 + VPN/TUN 管道，GFWlist 黑名单分流，订阅与规则管理一手掌控。',
-  divider: '// lumine-for-android',
-  repo: 'SniShaper/lumine-for-android',
+  fallbackVersion: '1.30.3.2',
+  title: 'Snishaper-Droid',
+  headline: '把 SniShaper 装进口袋',
+  subtitle: 'TLS 分片、加密 DNS / ECH、NAT64、VpnService TUN — 复用桌面版前端与 snishaper-core 引擎，无需 root。',
+  divider: '// snishaper-droid',
+  repo: 'SnishaperTeam/Snishaper-Droid',
   workerBase: 'https://github.jetcpp.ccwu.cc',
-  releasesUrl: 'https://github.com/SniShaper/lumine-for-android/releases',
+  releasesUrl: 'https://github.com/SnishaperTeam/Snishaper-Droid/releases',
   terminal: {
-    barTitle: 'adb shell lumine status',
-    command: 'lumine --status',
-    status: 'VPN 状态：已连接',
+    barTitle: 'adb shell snishaper-droid',
+    command: 'snishaper-droid --status',
+    status: 'VpnService：已连接',
     stats: [
-      { label: '核心', value: 'enimul' },
-      { label: '分流', value: 'GFWlist' },
-      { label: 'DNS', value: 'Fake IP' },
+      { label: '引擎', value: 'snishaper-core' },
+      { label: '模式', value: 'TLS-RF' },
+      { label: '最低系统', value: 'Android 7.0' },
       { label: '版本', value: '', version: true },
     ],
   },
   navLabels: {
-    features: '核心优势',
+    features: '功能特性',
     tech: '核心技术',
     faq: '常见问题',
     quickstart: '快速上手',
@@ -314,134 +333,127 @@ export const lumineConfig: SoftwareProjectConfig = {
     download: '下载',
   },
   heroButtons: [
-    { icon: 'mdi:download', label: '获取 Lumine-For-Android', action: 'modal' },
+    { icon: 'mdi:download', label: '立即下载', action: 'modal' },
     { icon: 'mdi:chip', label: '了解技术原理', action: 'scroll', target: 'tech' },
   ],
   features: [
-    { icon: 'mdi:cellphone-android', title: '配置订阅', desc: '支持订阅 URL 拉取远程配置，一键切换不同规则集，配置管理贴近 Clash 使用习惯。' },
-    { icon: 'mdi:format-list-bulleted-square', title: '独立规则页', desc: '专属规则页面，可查看、编辑并新建规则，分流策略随时调整，即时生效。' },
-    { icon: 'mdi:shield-lock-outline', title: 'GFWlist 黑名单驱动', desc: '基于 GFWlist 的黑名单分流模式，只代理被封锁的域名，日常流量直连，更省电更快。' },
-    { icon: 'mdi:lan', title: 'VPN/TUN 管道', desc: '系统 VPN 接口接管流量，无需 root，所有应用开箱即用，配合 tun2socks 处理 TCP/UDP。' },
-    { icon: 'mdi:dns', title: '灵活 Fake IP', desc: '可配置的 Fake IP 实现，配合 DNS 劫持与 DoH 上游，智能解析并分流域名请求。' },
-    { icon: 'mdi:weather-night', title: 'MD3 深色模式', desc: 'Material Design 3 主题，支持深色模式，首页状态卡片实时显示连接状态与运行阶段。' },
-    { icon: 'mdi:battery-charging', title: '增强保活', desc: '开机广播、前台服务、无障碍保活与看门狗多级兜底，后台连接更稳定。' },
-    { icon: 'mdi:chip', title: '多架构支持', desc: 'arm64-v8a / armeabi-v7a / x86 / x86_64 全架构构建，minSdk 24 覆盖 Android 7.0+。' },
+    { icon: 'mdi:lan', title: 'VpnService TUN', desc: 'Kotlin VpnService 建立隧道，sing-tun + gvisor 栈接管全局流量，无需 root，所有应用开箱即用。' },
+    { icon: 'mdi:lightning-bolt', title: 'TLS-RF 分片', desc: '记录数、分段数、间隔、TLS 次版本与 OOB 首字节可调，支持全局与规则级参数。' },
+    { icon: 'mdi:dns', title: '加密 DNS / ECH', desc: 'DoH 多节点故障转移、ECH（DoH 层）、QUIC DoH 与前端 SNI，域名解析加密进行。' },
+    { icon: 'mdi:translate', title: 'NAT64 支持', desc: '多套 NAT64 前缀配置与连通性测试，IPv6 优先 / NAT64 智能分流。' },
+    { icon: 'mdi:cloud-search', title: 'CF 优选 IP 池', desc: 'Cloudflare IP 池自动测速、健康检查与失效清理；多 CDN 优选池可按名称绑定规则。' },
+    { icon: 'mdi:swap-horizontal', title: '混合端口代理', desc: '单端口同时提供 HTTP CONNECT 与 SOCKS5（默认 127.0.0.1:8080），支持纯透传与直连。' },
+    { icon: 'mdi:radar', title: '实时连接与规则解释', desc: '连接表 2.5 秒刷新支持搜索；输入域名走真实匹配管线，查看命中规则与 DNS 策略。' },
+    { icon: 'mdi:application-brackets-outline', title: '桌面级前端', desc: '复用桌面版 React 19 + MUI 前端，6 套配色 × 明暗主题，简体中文 / English / Русский。' },
   ],
   techCards: [
-    { badge: 'enimul', tag: 'Go 核心引擎', desc: '前身是 lumine（solo connector）。经 gomobile 编译为 LumineCore.aar 嵌入 Android 应用，处理拨号、规则匹配与 DNS 解析。' },
-    { badge: 'TUN/VPN', tag: '基于 tun2socks', desc: '系统 VPN 服务建立 TUN 虚拟网卡，流量经 tun2socks v2 转换为 TCP/UDP 会话交给核心代理，应用无需任何配置。' },
-    { badge: 'Fake IP', tag: 'DNS 劫持 + DoH', desc: '对代理域名的 DNS 查询返回虚拟 IP，隧道内还原真实域名连接。支持 DoH 上游、DNS 劫持与缓存，解析更快更隐蔽。' },
+    { badge: 'snishaper-core', tag: 'gomobile bind', desc: '代理引擎来自 snishaper-core，经 gomobile 编译为 AAR 进程内运行：代理服务、规则引擎、DoH、TLS 分片与 TUN 数据面与桌面版同源。' },
+    { badge: 'WebView 宿主', tag: 'React 19 + MUI', desc: '直接复用桌面版前端 bundle，由 WebView 渲染，Kotlin 只做宿主与桥接；桌面端独有的托盘、自启、系统代理等控件已移除。' },
+    { badge: 'VpnService TUN', tag: 'sing-tun + gvisor', desc: 'VpnService 建立 TUN 隧道，FileDescriptor 交给 core 的 singtun.Handler，gvisor 用户态栈处理 TCP/UDP，无需 root。' },
   ],
   highlight: {
-    icon: 'mdi:battery-charging',
-    title: '增强保活',
-    desc: '开机广播 + 前台服务 + 无障碍保活 + 看门狗定时重启，多级兜底维持后台连接。',
+    icon: 'mdi:cellphone-link',
+    title: '同一引擎',
+    desc: '与桌面版 SniShaper 共用 snishaper-core，配置导入导出兼容桌面格式，导入时按 Android 能力自动清洗。',
   },
   faqs: [
     {
-      q: 'Lumine-For-Android 和 SniShaper 是什么关系？',
-      a: 'Lumine-For-Android（产品名 lumine-mobile）可以看作是 SniShaper 在移动端的功能扩展：桌面端使用 Go + Wails 构建，移动端则基于同一个 enimul 引擎，换成 Kotlin + gomobile 的原生 Android 实现，并提供 VPN/TUN 管道与移动端界面。'
+      q: 'Snishaper-Droid 和 SniShaper 是什么关系？',
+      a: 'Snishaper-Droid 是 SniShaper 的 Android 客户端。代理引擎同样来自 snishaper-core（经 gomobile 编译为 AAR 进程内运行），前端直接复用桌面版 React + MUI bundle，配置格式与桌面端完全兼容。'
     },
     {
-      q: 'enimul 和原来的 lumine 是什么关系？',
-      html: true,
-      content: '<strong style="color:var(--color-white)">enimul</strong>&nbsp;是原&nbsp;<strong style="color:var(--color-white)">lumine</strong>&nbsp;（Codeberg 上的 solo connector）更名后的新仓库。Lumine-For-Android 以 enimul 为核心，并做了一部分本地修改：为优化移动端性能，删除原版规则中的部分 IP 段，并修改了分流方式。'
+      q: '需要 root 吗？',
+      a1: '日常使用：不需要。VpnService TUN 全局代理仅需系统 VPN 授权；TLS 分片、DoH / ECH、NAT64 均可正常使用。',
+      a2: '系统 CA 证书：可选。规则模式 mitm / quic / migration 依赖根证书，写入系统信任库需要 root（su + certutil）；未 root 设备可导出 PEM 手动安装为用户证书。'
     },
     {
-      q: '配置文件格式和上游兼容吗？',
-      a: '兼容。配置文件的语法与上游 enimul 保持一致，原有配置可以直接沿用。当前处于早期阶段，部分模式可能工作不稳定，部分网站访问可能出现异常，欢迎反馈。'
+      q: '支持哪些 Android 版本和设备？',
+      a: 'Android 7.0（API 24）及以上。一般用户直接从 Releases 下载 arm64-v8a APK 安装；MuMu 等 x86_64 模拟器请使用源码构建 -PdebugAbi=x86_64 的调试包。'
     },
     {
-      q: '黑名单驱动的分流模式是什么？',
+      q: '证书相关的规则模式在手机上怎么用？',
       list: [
-        { label: '黑名单模式', desc: '只对 GFWlist 中记录的域名走代理，其余流量直连，日常使用更省电、更快' },
-        { label: '规则自定义', desc: '独立规则页可查看、编辑、新建规则，精确控制每个域名的走向' },
-        { label: '订阅切换', desc: '通过订阅 URL 拉取配置，在规则集之间一键切换' },
+        { label: 'mitm / quic / migration', desc: '需要 root 写入系统信任库后生效' },
+        { label: '未 root', desc: '导出 PEM 手动安装为用户证书，仅对声明信任它的应用生效' },
+        { label: '缺证书环境', desc: '内置规则导入时自动降级为 tls-rf，并汇报改写条数' },
       ]
     },
     {
-      q: 'Fake IP 是怎么工作的？',
-      a: '当域名匹配代理规则时，DNS 解析阶段直接返回一个伪造的虚拟 IP，流量进入 VPN 隧道后再由引擎还原真实域名进行连接。整个过程对应用透明，避免真实目标 IP 暴露在明文 DNS 查询中。'
-    },
-    {
-      q: 'Lumine-For-Android 是否开源免费？',
-      a: '是的，项目采用 AGPLv3 开源许可证，完全免费。源码托管在 GitHub（SniShaper/lumine-for-android），同时已上架 F-Droid，可直接从应用商店安装。'
+      q: 'Snishaper-Droid 是否开源免费？',
+      a: '是的，项目采用 AGPL-3.0 开源许可证，完全免费。源码托管在 GitHub（SnishaperTeam/Snishaper-Droid），接受社区贡献。'
     },
   ],
   steps: [
     {
       num: '1',
       title: '下载安装',
-      desc: '从 F-Droid 或 GitHub Releases 获取 APK，安装到 Android 7.0 及以上设备。',
-      note: { type: 'mono', text: 'arm64-v8a / armeabi-v7a / x86 / x86_64' },
+      desc: '从 GitHub Releases 下载最新稳定版 APK（arm64-v8a），安装到 Android 7.0 及以上设备。',
+      note: { type: 'mono', text: 'Android 7.0+ · arm64-v8a' },
     },
     {
       num: '2',
-      title: '导入订阅',
-      desc: '在「配置订阅」页面添加订阅 URL 拉取配置，或直接使用内置配置，Clash 风格管理。',
-      note: { type: 'dot', text: '配置切换即时生效' },
+      title: '启动引擎',
+      desc: '首次启动自动播种默认规则集，在 Dashboard 一键启动 / 停止代理引擎。',
+      note: { type: 'dot', text: '无需 root' },
     },
     {
       num: '3',
-      title: '启动代理',
-      desc: '在首页点击开启 VPN，授权系统 VPN 请求后即可全局代理，GFWlist 规则自动分流。',
-      note: { type: 'badges', badges: ['Fake IP', 'DoH', 'GFWlist'] },
+      title: '全局代理',
+      desc: '开启 VpnService 并授权系统 VPN，TUN 接管全局流量，按规则智能分流。',
+      note: { type: 'badges', badges: ['TLS-RF', 'DoH', 'NAT64'] },
     },
   ],
   tips: [
-    '黑名单模式只代理被封锁域名，日常流量直连更省电',
-    '规则页面支持查看、编辑、新建，分流策略随时调整',
-    '日志页面可实时查看连接记录，便于排查问题',
-    '无障碍保活可提升后台稳定性，按需开启',
+    '混合端口默认 127.0.0.1:8080，同时支持 HTTP CONNECT 与 SOCKS5',
+    '多配置档案支持命名快照一键切换规则与设置',
+    '诊断包一键打包运行状态与日志，经系统分享面板导出',
+    'MuMu 等 x86_64 模拟器请从源码构建调试包',
   ],
-  stackDesc: 'Kotlin + Jetpack Compose 构建 Material Design 3 界面。Go 引擎 enimul 负责代理核心与分流逻辑，经 gomobile 编译为 AAR 嵌入。tun2socks v2 提供 TUN 到会话的转换管道。',
+  stackDesc: 'Kotlin 宿主 + WebView 渲染桌面版 React 19 / MUI 前端；snishaper-core 经 gomobile bind 编译为 AAR 进程内运行；VpnService + sing-tun + gvisor 提供 TUN 数据面。',
   stackItems: [
-    { label: 'Kotlin', text: 'Jetpack Compose · Material 3' },
-    { label: 'Go', text: 'enimul 核心引擎' },
-    { label: 'gomobile', text: '编译为 LumineCore.aar' },
-    { label: 'tun2socks', text: 'TUN 网络管道' },
-    { label: 'AGPLv3', text: '开源免费' },
+    { label: 'Kotlin', text: 'WebView 宿主与桥接' },
+    { label: 'React 19', text: 'MUI 前端（与桌面同源）' },
+    { label: 'gomobile', text: 'snishaper-core.aar' },
+    { label: 'AGPL-3.0', text: '开源免费' },
   ],
   stackTermRows: [
-    { label: '本地应用', badge: '直连' },
-    { label: 'Lumine-For-Android', badge: 'VPN/TUN + enimul', badgeClass: '' },
-    { label: '', badge: 'GFWlist 命中' },
-    { label: '目标网站', badge: '代理', badgeClass: 'ok' },
+    { label: 'Android 应用', badge: 'WebView + Kotlin' },
+    { label: 'Snishaper-Droid', badge: 'VpnService TUN + core', badgeClass: '' },
+    { label: '', badge: 'TLS-RF / DoH / NAT64' },
+    { label: '目标网站', badge: '畅通', badgeClass: 'ok' },
   ],
-  downloadTitle: '把代理装进口袋',
-  downloadDesc: '获取 Lumine-For-Android。AGPLv3 开源，完全免费。',
+  downloadTitle: '把 SniShaper 装进口袋',
+  downloadDesc: '下载 Snishaper-Droid Android 版本。AGPL-3.0 开源，无需注册。',
   downloadCta: '下载 Android APK',
-  downloadFooter: ['Android 7.0+', 'F-Droid', '开源项目'],
-  modalTitle: '选择获取方式',
+  downloadFooter: ['Android 7.0+', '无需 root', '开源项目'],
+  modalTitle: '选择下载方式',
+  assetGroupRules: [
+    { key: 'android-apk', icon: 'mdi:cellphone-android', title: 'Android APK', pattern: /\.apk$/i },
+    { key: 'android-aab', icon: 'mdi:google-play', title: 'Android App Bundle (aab)', pattern: /\.aab$/i },
+    { key: 'core-aar', icon: 'mdi:language-go', title: 'Go 核心库 (aar)', pattern: /\.aar$/i },
+    { key: 'meta', icon: 'mdi:file-check', title: '签名与校验文件', pattern: /^(SHA256SUMS|SIGNING)\.txt$/i },
+  ],
   downloadCards: [
     {
       icon: 'mdi:cellphone-android',
-      title: 'F-Droid 应用商店',
-      versionInfo: true,
+      title: 'Android APK',
       buttons: [
-        { icon: 'mdi:shield-check', label: 'F-Droid 页面下载', kind: 'static', url: 'https://f-droid.org/packages/com.moi.lumine' },
+        { icon: 'mdi:github', label: 'GitHub 原链下载', kind: 'asset', assetPattern: /\.apk$/i, fallbackUrl: 'https://github.com/SnishaperTeam/Snishaper-Droid/releases/download/v1.30.3.2/snishaper-droid-1.30.3.2.apk' },
+        { icon: 'mdi:flash', label: '加速站下载', kind: 'asset', assetPattern: /\.apk$/i, fallbackUrl: 'https://github.com/SnishaperTeam/Snishaper-Droid/releases/download/v1.30.3.2/snishaper-droid-1.30.3.2.apk', proxy: true },
       ],
     },
     {
-      icon: 'mdi:cellphone',
-      title: 'arm64-v8a APK（主流设备）',
+      icon: 'mdi:google-play',
+      title: 'Android App Bundle (aab)',
       buttons: [
-        { icon: 'mdi:github', label: 'GitHub 原链下载', kind: 'asset', assetPattern: /arm64-v8a/i, fallbackUrl: 'https://github.com/SniShaper/lumine-for-android/releases/download/v0.1.8/lumine-v0.1.8-app-arm64-v8a-release.apk' },
-        { icon: 'mdi:flash', label: '加速站下载', kind: 'asset', assetPattern: /arm64-v8a/i, fallbackUrl: 'https://github.com/SniShaper/lumine-for-android/releases/download/v0.1.8/lumine-v0.1.8-app-arm64-v8a-release.apk', proxy: true },
-      ],
-    },
-    {
-      icon: 'mdi:cellphone-android',
-      title: 'x86_64 APK（模拟器）',
-      buttons: [
-        { icon: 'mdi:github', label: 'GitHub 原链下载', kind: 'asset', assetPattern: /x86_64/i, fallbackUrl: 'https://github.com/SniShaper/lumine-for-android/releases/download/v0.1.8/lumine-v0.1.8-app-x86_64-release.apk' },
-        { icon: 'mdi:flash', label: '加速站下载', kind: 'asset', assetPattern: /x86_64/i, fallbackUrl: 'https://github.com/SniShaper/lumine-for-android/releases/download/v0.1.8/lumine-v0.1.8-app-x86_64-release.apk', proxy: true },
+        { icon: 'mdi:github', label: 'GitHub 原链下载', kind: 'asset', assetPattern: /\.aab$/i, fallbackUrl: 'https://github.com/SnishaperTeam/Snishaper-Droid/releases/download/v1.30.3.2/snishaper-droid-1.30.3.2.aab' },
+        { icon: 'mdi:flash', label: '加速站下载', kind: 'asset', assetPattern: /\.aab$/i, fallbackUrl: 'https://github.com/SnishaperTeam/Snishaper-Droid/releases/download/v1.30.3.2/snishaper-droid-1.30.3.2.aab', proxy: true },
       ],
     },
   ],
   extraLinks: [
-    { icon: 'mdi:github', label: '全部 ABI 与历史版本', kind: 'static', url: 'https://github.com/SniShaper/lumine-for-android/releases' },
-    { icon: 'mdi:code-tags', label: '查看源码', kind: 'static', url: 'https://github.com/SniShaper/lumine-for-android' },
+    { icon: 'mdi:github', label: '全部资产与历史版本', kind: 'static', url: 'https://github.com/SnishaperTeam/Snishaper-Droid/releases' },
+    { icon: 'mdi:code-tags', label: '查看源码', kind: 'static', url: 'https://github.com/SnishaperTeam/Snishaper-Droid' },
   ],
 }
 
@@ -454,7 +466,7 @@ export const coreConfig: SoftwareProjectConfig = {
   fallbackVersion: '0.8.14',
   title: 'snishaper-core',
   headline: '一套引擎，驱动全家产品',
-  subtitle: 'SniShaper / Lumine 共用的 Go 核心库：代理引擎、规则演化、TUN、证书管理、订阅解析，开箱即用。',
+  subtitle: 'SniShaper 系列客户端共用的 Go 核心库：代理引擎、规则演化、TUN、证书管理、订阅解析，开箱即用。',
   divider: '// snishaper-core',
   repo: 'SnishaperTeam/snishaper-core',
   workerBase: 'https://github.jetcpp.ccwu.cc',
@@ -493,14 +505,14 @@ export const coreConfig: SoftwareProjectConfig = {
     { icon: 'mdi:layers-outline', title: 'tlsfrag / quicrewrite', desc: 'TLS 记录分片与 QUIC 重写底层件，可独立使用。' },
   ],
   techCards: [
-    { badge: 'proxy', tag: '核心引擎', desc: '代理服务器 + 规则引擎 + 流量改写，SniShaper 与 Lumine 共用同一数据面，行为一致。' },
+    { badge: 'proxy', tag: '核心引擎', desc: '代理服务器 + 规则引擎 + 流量改写，SniShaper 与 Snishaper-Droid 共用同一数据面，行为一致。' },
     { badge: 'evolution', tag: '规则演化', desc: 'tester / generator / analyzer 三件套：用真实请求结果反馈规则生成，闭环进化。' },
     { badge: 'internal', tag: '质量内建', desc: '零全局可变状态、log.Logger 注入、functional options，可嵌入任意应用进程。' },
   ],
   highlight: {
     icon: 'mdi:source-branch',
     title: '同源引擎',
-    desc: '桌面版 SniShaper、Android 版 Lumine 的核心都从这里来——一次修复，全线受益。',
+    desc: '桌面版 SniShaper、Android 版 Snishaper-Droid 的核心都从这里来——一次修复，全线受益。',
   },
   faqs: [
     {
@@ -509,7 +521,7 @@ export const coreConfig: SoftwareProjectConfig = {
     },
     {
       q: '它和 SniShaper 主程序是什么关系？',
-      a: 'snishaper-core 是纯 Go 库，不含 GUI 和应用层逻辑。SniShaper 桌面版、Lumine Android 版都把它作为引擎依赖：应用进程通过 functional options 注入配置和日志，直接调用库内 API。'
+      a: 'snishaper-core 是纯 Go 库，不含 GUI 和应用层逻辑。SniShaper 桌面版、Snishaper-Droid Android 版都把它作为引擎依赖：应用进程通过 functional options 注入配置和日志，直接调用库内 API。'
     },
     {
       q: '许可证是什么？可以商用吗？',
@@ -544,7 +556,7 @@ export const coreConfig: SoftwareProjectConfig = {
     '内部包（internal/）不对外导出，文档仅供贡献者参考',
     '所有引擎实例都是进程内对象，可随应用生命周期启停',
     'API 文档按包分页：/project/snishaper-core/api/proxy、/project/snishaper-core/api/evolution …',
-    '遇到行为差异先对齐 core 版本，SniShaper 与 Lumine 共用同一份引擎',
+    '遇到行为差异先对齐 core 版本，SniShaper 与 Snishaper-Droid 共用同一份引擎',
   ],
   stackDesc: 'snishaper-core 是标准 Go module：proxy 作为数据面核心，evolution 驱动规则进化，certmanager/cfpool/dohresolver/singtun/subscription 提供周边能力，全部以库的形式嵌入宿主应用。',
   stackItems: [
@@ -554,7 +566,7 @@ export const coreConfig: SoftwareProjectConfig = {
     { label: '17 包', text: '全部有中文 API 文档' },
   ],
   stackTermRows: [
-    { label: '应用层', badge: 'SniShaper / Lumine / CLI' },
+    { label: '应用层', badge: 'SniShaper / Snishaper-Droid / CLI' },
     { label: 'snishaper-core', badge: 'proxy · evolution · singtun …', badgeClass: '' },
     { label: '', badge: '网络层' },
     { label: '目标站点', badge: '可达', badgeClass: 'ok' },

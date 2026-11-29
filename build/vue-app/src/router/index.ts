@@ -55,9 +55,9 @@ const router = createRouter({
       component: () => import('../views/SniShaperView.vue'),
     },
     {
-      path: '/project/lumine',
-      name: 'project-lumine',
-      component: () => import('../views/LumineView.vue'),
+      path: '/project/snishaper-droid',
+      name: 'project-snishaper-droid',
+      component: () => import('../views/SnishaperDroidView.vue'),
     },
     {
       path: '/project/snishaper-core',
@@ -67,7 +67,6 @@ const router = createRouter({
     },
     // 旧项目路由重定向
     { path: '/snishaper', redirect: '/project/snishaper' },
-    { path: '/lumine', redirect: '/project/lumine' },
     {
       path: '/tests',
       name: 'tests',

@@ -43,10 +43,10 @@ const versionInfoText = computed(() =>
 )
 
 // Grouped straight off the release payload: whatever the pipeline attached
-// is what the modal lists, so a new architecture or artifact appears without
-// touching this component. Falls back to the configured cards only when the
-// release carries no assets at all (API blocked / offline).
-const assetGroups = computed(() => groupAssets(latest.value?.assets))
+// is what the modal lists, grouped by the rules configured in the project
+// data config (assetGroupRules). Falls back to the configured cards only
+// when the release carries no assets at all (API blocked / offline).
+const assetGroups = computed(() => groupAssets(latest.value?.assets, props.config.assetGroupRules || []))
 
 interface RenderedAssetLink {
   key: string
@@ -469,15 +469,12 @@ onUnmounted(() => {
 
 <style scoped>
 .snishaper-page,
-.snishaper-page *,
-.lumine-page,
-.lumine-page * {
+.snishaper-page * {
   color: var(--color-white) !important;
   font-family: 'Microsoft YaHei', '微软雅黑', sans-serif !important;
 }
 
-.snip-gradient,
-.lumine-gradient {
+.snip-gradient {
   color: var(--color-white);
 }
 
