@@ -1,6 +1,6 @@
 # notices — 应用公告
 
-供 SniShaper / FlowWeaver / SnishaperDroid 客户端拉取应用公告。响应带 `Access-Control-Allow-Origin: *`，可跨域调用。
+供 SniShaper / SnishaperDroid 客户端拉取应用公告。响应带 `Access-Control-Allow-Origin: *`，可跨域调用。
 
 ## 产品参数
 
@@ -9,7 +9,6 @@
 | product | 说明 |
 |---|---|
 | `snishaper` | SniShaper 桌面端 |
-| `flowweaver` | FlowWeaver |
 | `SnishaperDroid` | Snishaper-Droid |
 
 缺失或非法返回 `400 invalid_product`。

@@ -14,7 +14,7 @@
 const DefaultProductName = "SniShaper"
 ```
 
-未显式声明品牌时 snishaper-core 假定的产品名。参考应用 SniShaper 使用默认值；其他嵌入方（例如 FlowWeaver）传入自己的名字，使用户可见产物——TUN 适配器、安装的 CA、残留适配器清理——带上自己的品牌而不是库的参考产品。
+未显式声明品牌时 snishaper-core 假定的产品名。参考应用 SniShaper 使用默认值；其他嵌入方传入自己的名字，使用户可见产物——TUN 适配器、安装的 CA、残留适配器清理——带上自己的品牌而不是库的参考产品。
 
 ## Brand
 
@@ -22,7 +22,7 @@ const DefaultProductName = "SniShaper"
 
 ```go
 type Brand struct {
-    // Name 是展示给用户的产品名，例如 "SniShaper" 或 "FlowWeaver"。
+    // Name 是展示给用户的产品名，例如 "SniShaper"。
     // 空字符串表示 DefaultProductName。
     Name string
 }
@@ -47,10 +47,10 @@ func (b Brand) Tunnels() []string
 匹配必须精确（外加尾部数字后缀），绝不能子串匹配：仅仅包含这些名字的名字（如 "Tundra"）必须保持无关。`OwnNames` 排除了所有 sing-tun 应用共享的名字——描述里含 "sing-tun" 什么也证明不了：sing-box 和 mihomo 用同一个 Wintun 驱动，按那个名字行事会拆掉别的应用的适配器。
 
 ```go
-b := config.Brand{Name: "FlowWeaver"}
-fmt.Println(b.Display())        // FlowWeaver
-fmt.Println(b.OwnNames())       // [flowweaver flow-weaver]
-fmt.Println(b.Tunnels())        // [flowweaver flow-weaver singtun sing-tun]
+b := config.Brand{Name: "SniShaper"}
+fmt.Println(b.Display())        // SniShaper
+fmt.Println(b.OwnNames())       // [snishaper sni-shaper]
+fmt.Println(b.Tunnels())        // [snishaper sni-shaper singtun sing-tun]
 ```
 
 ## CertVerifyConfig
@@ -84,7 +84,7 @@ fmt.Println(c.IsZero()) // true
 
 ### Dashed
 
-把 CamelCase 产品名转为小写 dashed 形式：`"SniShaper"` → `"sni-shaper"`，`"FlowWeaver"` → `"flow-weaver"`。不含大写字母的名字原样返回。
+把 CamelCase 产品名转为小写 dashed 形式：`"SniShaper"` → `"sni-shaper"`。不含大写字母的名字原样返回。
 
 ```go
 func Dashed(name string) string

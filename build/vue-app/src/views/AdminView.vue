@@ -60,7 +60,7 @@
       <section v-else-if="tab === 'notices'" class="grid">
         <div class="card-geek">
           <div class="panel-head">
-            <h2>{{ editing ? '编辑公告' : '新建公告' }}<span class="product-tag">{{ noticeProduct === 'flowweaver' ? 'FlowWeaver' : 'SniShaper' }}</span></h2>
+            <h2>{{ editing ? '编辑公告' : '新建公告' }}<span class="product-tag">{{ noticeProducts.find((p) => p.key === noticeProduct)?.label ?? 'SniShaper' }}</span></h2>
             <div class="status">{{ noticeStatus }}</div>
           </div>
           <label>标题（中文，必填）</label>
@@ -333,11 +333,10 @@ const noticeStatus = ref('')
 const noticeListStatus = ref('')
 const editing = ref<string | null>(null)
 
-type NoticeProduct = 'snishaper' | 'flowweaver' | 'SnishaperDroid'
+type NoticeProduct = 'snishaper' | 'SnishaperDroid'
 const noticeProduct = ref<NoticeProduct>('snishaper')
 const noticeProducts = [
   { key: 'snishaper', label: 'SniShaper' },
-  { key: 'flowweaver', label: 'FlowWeaver' },
   { key: 'SnishaperDroid', label: 'Snishaper Droid' },
 ] as const
 const noticeQuery = computed(() => `product=${noticeProduct.value}`)

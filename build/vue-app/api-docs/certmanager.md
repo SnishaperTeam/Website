@@ -42,7 +42,7 @@ func InitCertManagerFor(brand config.Brand, certDir string, opts ...Option) (*Ce
 
 ```go
 cm, err := certmanager.InitCertManagerFor(
-    config.Brand{Name: "FlowWeaver"}, certDir)
+    config.Brand{Name: "SniShaper"}, certDir)
 ```
 
 ### NewCertManager
