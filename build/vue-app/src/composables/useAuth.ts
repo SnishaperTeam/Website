@@ -123,10 +123,10 @@ async function initAuth() {
 
 export const authReady = initAuth()
 
-async function signIn(email: string, password: string) {
+async function signIn(email: string, password: string, turnstileToken?: string) {
   const data = await request<{ token: string; user: AuthUser }>('/api/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify(turnstileToken ? { email, password, turnstileToken } : { email, password }),
   })
   setToken(data.token)
   user.value = data.user

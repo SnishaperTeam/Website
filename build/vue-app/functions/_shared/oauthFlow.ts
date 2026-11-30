@@ -70,7 +70,9 @@ export async function createOAuthUser(db: D1Database, profile: OAuthProfile): Pr
 export async function sessionForUser(env: OAuthEnv, db: D1Database, userId: string) {
   const row = await db.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first<UserRow>()
   if (!row) throw new Error('user not found')
-  const token = await signJwt({ sub: row.id, email: row.email }, env.JWT_SECRET)
+  const token = await signJwt({ sub: row.id, email: row.email }, env.JWT_SECRET, {
+    epoch: row.session_epoch,
+  })
   return { token, user: toPrivateUser(row) }
 }
 

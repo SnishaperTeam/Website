@@ -1,5 +1,4 @@
 const ORIGIN = 'https://gpthbupoyolrowazdexm.supabase.co'
-const UPLOAD_RE = /^\/storage\/v1\/object\/website-media\/(avatar|post)\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/
 
 function corsHeaders() {
   return {
@@ -50,25 +49,10 @@ export default {
     headers.delete('x-forwarded-proto')
     headers.delete('x-real-ip')
 
-    let init
-    if (request.method === 'POST' && UPLOAD_RE.test(path)) {
-      const len = Number(headers.get('content-length') || '0')
-      const type = headers.get('content-type') || ''
-      if (!len || len > 3 * 1024 * 1024 || !type.startsWith('image/')) {
-        return json({ error: 'invalid upload' }, 400)
-      }
-      const uploadHeaders = new Headers()
-      uploadHeaders.set('apikey', env.SUPABASE_SECRET_KEY)
-      uploadHeaders.set('Authorization', 'Bearer ' + env.SUPABASE_SECRET_KEY)
-      uploadHeaders.set('Content-Type', type)
-      uploadHeaders.set('x-upsert', 'false')
-      init = { method: 'POST', headers: uploadHeaders, body: request.body, duplex: 'half' }
-    } else {
-      init = { method: request.method, headers, redirect: 'manual' }
-      if (request.method !== 'GET' && request.method !== 'HEAD') {
-        init.body = request.body
-        init.duplex = 'half'
-      }
+    const init = { method: request.method, headers, redirect: 'manual' }
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      init.body = request.body
+      init.duplex = 'half'
     }
     const res = await fetch(target, init)
     const out = new Headers(res.headers)

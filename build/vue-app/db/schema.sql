@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS users (
   nickname TEXT NOT NULL,
   avatar_url TEXT,
   banned INTEGER NOT NULL DEFAULT 0,
+  kdf_iterations INTEGER,
+  session_epoch INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );

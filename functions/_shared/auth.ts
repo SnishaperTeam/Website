@@ -26,6 +26,13 @@ export async function requireUser(request: Request, env: Env): Promise<AuthedReq
     .first<UserRow>()
   if (!row) return fail('账号不存在', 401)
   if (row.banned) return fail('账号已被封禁', 403)
+  // session_epoch 吊销校验（plan.md D3）：token 带 epoch 必须相等；
+  // 不带 epoch 的存量 token（部署前签发）仅当纪元仍为 0 时放行
+  if (payload.epoch !== undefined) {
+    if (payload.epoch !== row.session_epoch) return fail('登录已过期，请重新登录', 401)
+  } else if (row.session_epoch !== 0) {
+    return fail('登录已过期，请重新登录', 401)
+  }
   return { userId: row.id, email: row.email, row }
 }
 

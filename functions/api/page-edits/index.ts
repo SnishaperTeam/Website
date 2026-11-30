@@ -1,7 +1,6 @@
 import { readBody, str } from '../../_shared/auth'
 import { getDb } from '../../_shared/db'
 import { requireAdmin, okJson, failJson, type AdminEnv } from '../../_shared/adminAuth'
-import { json } from '../../_shared/types'
 
 function normalizePath(value: string): string {
   const path = value.split('?')[0].trim()
@@ -9,22 +8,33 @@ function normalizePath(value: string): string {
   return path.length > 1 ? path.replace(/\/$/, '') : path
 }
 
+// 公共内容短缓存（spec FR-012）：json 助手不支持扩展头，这里内联构造
+function cachedJson(data: unknown): Response {
+  return new Response(JSON.stringify(data), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'public, max-age=60',
+    },
+  })
+}
+
 export const onRequestGet = async (context: { request: Request; env: AdminEnv }) => {
   const path = normalizePath(new URL(context.request.url).searchParams.get('path') || '')
-  if (!path) return json({ overrides: {} })
+  if (!path) return cachedJson({ overrides: {} })
 
   const row = await getDb(context.env)
     .prepare('SELECT overrides FROM page_edits WHERE path = ?')
     .bind(path)
     .first<{ overrides: string }>()
-  if (!row) return json({ overrides: {} })
+  if (!row) return cachedJson({ overrides: {} })
 
   try {
     const data = JSON.parse(row.overrides)
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return json({ overrides: {} })
-    return json({ overrides: data })
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return cachedJson({ overrides: {} })
+    return cachedJson({ overrides: data })
   } catch {
-    return json({ overrides: {} })
+    return cachedJson({ overrides: {} })
   }
 }
 

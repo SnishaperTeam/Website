@@ -39,8 +39,9 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
   const passwordHash = await hashPassword(password, salt)
   const id = newId()
 
+  // 新用户固定 600k 迭代；session_epoch 初始 0（依赖 T006 迁移后列存在）
   await db.prepare(
-    'INSERT INTO users (id, email, password_hash, password_salt, nickname) VALUES (?, ?, ?, ?, ?)',
+    'INSERT INTO users (id, email, password_hash, password_salt, nickname, kdf_iterations, session_epoch) VALUES (?, ?, ?, ?, ?, 600000, 0)',
   )
     .bind(id, email, passwordHash, salt, nickname)
     .run()
@@ -49,6 +50,6 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
     .bind(id)
     .first<UserRow>()
 
-  const token = await signJwt({ sub: id, email }, context.env.JWT_SECRET)
+  const token = await signJwt({ sub: id, email }, context.env.JWT_SECRET, { epoch: 0 })
   return json({ token, user: toPrivateUser(row as UserRow) }, 201)
 }

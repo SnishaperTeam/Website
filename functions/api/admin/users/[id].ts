@@ -1,5 +1,6 @@
 import { requireAdmin, okJson, failJson, type AdminEnv } from '../../../_shared/adminAuth'
 import { getDb } from '../../../_shared/db'
+import { deleteUserCascade } from '../../../_shared/userDelete'
 
 export const onRequestPost = async (context: {
   request: Request
@@ -37,18 +38,13 @@ export const onRequestDelete = async (context: {
 
   const id = context.params.id
   const db = getDb(context.env)
-  await db.prepare(
-    'DELETE FROM comments WHERE post_slug IN (SELECT slug FROM user_posts WHERE author_id = ?)',
-  ).bind(id).run()
-  await db.prepare('DELETE FROM comments WHERE user_id = ?').bind(id).run()
-  await db.prepare('DELETE FROM user_favorites WHERE user_id = ?').bind(id).run()
-  await db.prepare('DELETE FROM user_test_history WHERE user_id = ?').bind(id).run()
-  await db.prepare('DELETE FROM user_posts WHERE author_id = ?').bind(id).run()
-  await db.prepare('DELETE FROM oauth_accounts WHERE user_id = ?').bind(id).run()
-  await db.prepare('DELETE FROM devices WHERE user_id = ?').bind(id).run()
-  await db.prepare('DELETE FROM device_login_codes WHERE user_id = ?').bind(id).run()
-  await db.prepare('DELETE FROM user_data WHERE user_id = ?').bind(id).run()
-  await db.prepare('DELETE FROM users WHERE id = ?').bind(id).run()
+
+  // 删号需按 email 清理 otp_codes，先取邮箱；用户不存在则幂等返回
+  const user = await db.prepare('SELECT email FROM users WHERE id = ?').bind(id).first<{ email: string }>()
+  if (!user) return okJson({ id })
+
+  // 原子删号（Supabase 走 delete_user 函数单事务——plan.md D1）
+  await deleteUserCascade(db, context.env, id, user.email)
 
   return okJson({ id })
 }

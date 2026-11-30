@@ -1,10 +1,11 @@
 <template>
-  <div class="markdown-content" v-html="renderedHtml"></div>
+  <div ref="containerRef" class="markdown-content" v-html="renderedHtml"></div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import MarkdownIt from 'markdown-it'
+import DOMPurify from 'dompurify'
 
 const props = defineProps<{
   content: string
@@ -80,7 +81,7 @@ md.renderer.rules.fence = (tokens, idx, options, env, self) => {
   return `
     <div class="code-block-wrapper">
       ${lang ? `<div class="code-lang-badge">${lang}</div>` : ''}
-      <button class="code-copy-btn" onclick="copyCode('${codeId}')" title="复制代码">
+      <button class="code-copy-btn" data-copy-target="${codeId}" title="复制代码">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -92,29 +93,42 @@ md.renderer.rules.fence = (tokens, idx, options, env, self) => {
   `
 }
 
-const renderedHtml = computed(() => md.render(props.content))
+// v-html 输出统一经 DOMPurify 净化（剥离内联事件与脚本）
+const renderedHtml = computed(() => DOMPurify.sanitize(md.render(props.content)))
+
+const containerRef = ref<HTMLDivElement | null>(null)
+
+// 复制按钮经 data-copy-target + 根节点事件委托实现（CSP 安全，不依赖内联 onclick）
+async function onContainerClick(e: Event) {
+  const btn = (e.target as HTMLElement).closest<HTMLElement>('.code-copy-btn')
+  if (!btn) return
+  const codeId = btn.getAttribute('data-copy-target')
+  if (!codeId) return
+  const codeElement = document.getElementById(codeId)?.querySelector('code')
+  if (!codeElement) return
+  const code = codeElement.textContent || ''
+  try {
+    await navigator.clipboard.writeText(code)
+  } catch {
+    return
+  }
+  const copyText = btn.querySelector('.copy-text')
+  if (copyText) {
+    copyText.textContent = '已复制!'
+    btn.classList.add('copied')
+    setTimeout(() => {
+      copyText.textContent = '复制'
+      btn.classList.remove('copied')
+    }, 2000)
+  }
+}
 
 onMounted(() => {
-  ;(window as any).copyCode = async (elementId: string) => {
-    const codeElement = document.getElementById(elementId)?.querySelector('code')
-    if (!codeElement) return
-    const code = codeElement.textContent || ''
-    try {
-      await navigator.clipboard.writeText(code)
-    } catch {
-      return
-    }
-    const btn = document.querySelector(`button[onclick="copyCode('${elementId}')"]`)
-    const copyText = btn?.querySelector('.copy-text')
-    if (copyText) {
-      copyText.textContent = '已复制!'
-      btn.classList.add('copied')
-      setTimeout(() => {
-        copyText.textContent = '复制'
-        btn.classList.remove('copied')
-      }, 2000)
-    }
-  }
+  containerRef.value?.addEventListener('click', onContainerClick)
+})
+
+onBeforeUnmount(() => {
+  containerRef.value?.removeEventListener('click', onContainerClick)
 })
 </script>
 

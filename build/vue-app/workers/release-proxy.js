@@ -24,6 +24,9 @@ function clampInt(value, fallback, min, max) {
   return Math.min(Math.max(n, min), max)
 }
 
+// 仅服务团队自有仓库，防代理被第三方白嫖
+const ALLOWED_REPOS = new Set(['SnishaperTeam/SniShaper', 'SnishaperTeam/snishaper-core'])
+
 function mapRelease(raw) {
   return {
     tagName: raw.tag_name,
@@ -135,31 +138,15 @@ export default {
       return json({ ok: true, service: 'github-release-proxy' })
     }
 
-    if (path === '/api/diag') {
-      const res = await fetch('https://api.github.com/rate_limit', { headers: githubHeaders(env) })
-      const limit = res.headers.get('x-ratelimit-limit')
-      const remaining = res.headers.get('x-ratelimit-remaining')
-      const reset = res.headers.get('x-ratelimit-reset')
-      return json({
-        ok: true,
-        tokenConfigured: !!env.GITHUB_TOKEN,
-        authenticated: limit === '5000',
-        authMode: limit === '5000' ? 'token' : 'anonymous',
-        rateLimit: {
-          limit,
-          remaining,
-          reset,
-          resetAt: reset ? new Date(parseInt(reset, 10) * 1000).toISOString() : null,
-        },
-      })
-    }
-
     const repo = url.searchParams.get('repo')
     if (!repo) {
       return json({ ok: false, error: 'missing "repo" query param, e.g. /api/latest?repo=owner/name' }, 400)
     }
     if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
       return json({ ok: false, error: 'invalid repo, expected owner/name' }, 400)
+    }
+    if (!ALLOWED_REPOS.has(repo)) {
+      return json({ ok: false, error: 'repo not allowed' }, 403)
     }
 
     const ttl = clampInt(env.CACHE_TTL_SECONDS || '3600', 3600, 60, 86400)

@@ -39,6 +39,9 @@ export const onRequestPost = async (context: any): Promise<Response> => {
   }
 
   recordLoginSuccess(ip)
-  const token = await signJwt({ sub: row.id, email: row.email }, env.JWT_SECRET)
+  // 管理端 JWT 携带 session_epoch（受改密吊销约束）
+  const token = await signJwt({ sub: row.id, email: row.email }, env.JWT_SECRET, {
+    epoch: row.session_epoch,
+  })
   return jsonResponse({ ok: true, token, authenticated: true })
 }

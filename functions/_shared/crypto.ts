@@ -31,12 +31,17 @@ export function randomHex(bytes: number): string {
   return bufToHex(arr.buffer as ArrayBuffer)
 }
 
-export async function hashPassword(password: string, saltHex: string): Promise<string> {
+// iterations 参数化：600k 为新基线；存量哈希验证时按行内 kdf_iterations 传入（NULL 视为 100000）
+export async function hashPassword(
+  password: string,
+  saltHex: string,
+  iterations = 600000,
+): Promise<string> {
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, [
     'deriveBits',
   ])
   const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', hash: 'SHA-256', salt: hexToBuf(saltHex), iterations: 100000 },
+    { name: 'PBKDF2', hash: 'SHA-256', salt: hexToBuf(saltHex), iterations },
     key,
     256,
   )
@@ -64,6 +69,7 @@ export interface JwtPayload {
   sub: string
   email: string
   jti?: string
+  epoch?: number
   iat: number
   exp: number
 }
@@ -74,12 +80,20 @@ async function hmacKey(secret: string, usage: KeyUsage): Promise<CryptoKey> {
   ])
 }
 
+// 默认 TTL 7 天（spec FR-006：web/管理端 JWT ≤ 7 天）；设备凭证显式传 30 天
 export async function signJwt(
   payload: { sub: string; email: string; jti?: string },
   secret: string,
+  opts?: { ttlSeconds?: number; epoch?: number },
 ): Promise<string> {
   const now = Math.floor(Date.now() / 1000)
-  const body = { ...payload, iat: now, exp: now + 60 * 60 * 24 * 30 }
+  const ttlSeconds = opts?.ttlSeconds ?? 60 * 60 * 24 * 7
+  const body = {
+    ...payload,
+    ...(opts?.epoch !== undefined ? { epoch: opts.epoch } : {}),
+    iat: now,
+    exp: now + ttlSeconds,
+  }
   const data = b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' })) + '.' + b64url(JSON.stringify(body))
   const key = await hmacKey(secret, 'sign')
   const sig = await crypto.subtle.sign('HMAC', key, enc.encode(data))

@@ -7,6 +7,7 @@ export interface D1Statement {
 
 export interface D1Database {
   prepare(query: string): D1Statement
+  batch?(statements: D1Statement[]): Promise<unknown>
 }
 
 export interface Env {
@@ -19,6 +20,7 @@ export interface Env {
   SMTP_FROM?: string
   SUPABASE_URL?: string
   SUPABASE_SECRET_KEY?: string
+  TURNSTILE_SECRET_KEY?: string
 }
 
 export interface UserRow {
@@ -29,6 +31,8 @@ export interface UserRow {
   nickname: string
   avatar_url: string | null
   banned: number
+  kdf_iterations: number | null
+  session_epoch: number
   created_at: string
   updated_at: string
 }

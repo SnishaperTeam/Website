@@ -6,9 +6,10 @@ const ADMIN_TOKEN_KEY = 'admin_token'
 export const isAdmin = ref(false)
 let checked = false
 
+// 管理端凭证存 sessionStorage（关闭标签页即清除，避免跨浏览器会话持久化）
 function readAdminToken(): string {
   try {
-    return localStorage.getItem(ADMIN_TOKEN_KEY) || ''
+    return sessionStorage.getItem(ADMIN_TOKEN_KEY) || ''
   } catch {
     return ''
   }
@@ -16,8 +17,8 @@ function readAdminToken(): string {
 
 function writeAdminToken(token: string) {
   try {
-    if (token) localStorage.setItem(ADMIN_TOKEN_KEY, token)
-    else localStorage.removeItem(ADMIN_TOKEN_KEY)
+    if (token) sessionStorage.setItem(ADMIN_TOKEN_KEY, token)
+    else sessionStorage.removeItem(ADMIN_TOKEN_KEY)
   } catch {}
 }
 

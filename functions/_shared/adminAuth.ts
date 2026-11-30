@@ -1,4 +1,4 @@
-import { hashPassword, timingSafeEqual, verifyJwt } from './crypto'
+import { hashPassword, newSalt, timingSafeEqual, verifyJwt } from './crypto'
 import { getDb } from './db'
 import type { Env, UserRow } from './types'
 
@@ -30,8 +30,21 @@ export async function verifyAdminCredentials(
     .first<UserRow>()
   if (!row || row.banned || !row.password_hash) return null
   if (!isAdminEmail(row.email, env)) return null
-  const hash = await hashPassword(password, row.password_salt)
+  // 按行内 kdf_iterations 验证（NULL 视为旧 100k 哈希）
+  const iterations = row.kdf_iterations ?? 100000
+  const hash = await hashPassword(password, row.password_salt, iterations)
   if (!timingSafeEqual(hash, row.password_hash)) return null
+  // 惰性升级：存量 <600k 哈希验证通过后以新盐 + 600k 重哈希落库（与 login.ts 路径一致）
+  if (iterations < 600000) {
+    const salt = newSalt()
+    const newHash = await hashPassword(password, salt, 600000)
+    await getDb(env)
+      .prepare(
+        'UPDATE users SET password_hash = ?, password_salt = ?, kdf_iterations = ?, updated_at = datetime(\'now\') WHERE id = ?',
+      )
+      .bind(newHash, salt, 600000, row.id)
+      .run()
+  }
   return row
 }
 
@@ -47,6 +60,12 @@ export async function resolveAdmin(request: Request, env: AdminEnv): Promise<Use
     .first<UserRow>()
   if (!row || row.banned) return null
   if (!isAdminEmail(row.email, env)) return null
+  // session_epoch 吊销校验：规则与 requireUser 一致（plan.md D3/D5）
+  if (payload.epoch !== undefined) {
+    if (payload.epoch !== row.session_epoch) return null
+  } else if (row.session_epoch !== 0) {
+    return null
+  }
   return row
 }
 

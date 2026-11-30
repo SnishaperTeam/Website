@@ -42,6 +42,12 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
     .bind(row.id)
     .run()
 
-  const token = await signJwt({ sub: user.id, email: user.email, jti: deviceId }, context.env.JWT_SECRET)
+  // 设备凭证保留 30 天（产品承诺的桌面端长登录），写入签发时的 session_epoch
+  // （受改密/重置密码的 epoch 吊销约束——plan.md D4/D3）
+  const token = await signJwt(
+    { sub: user.id, email: user.email, jti: deviceId },
+    context.env.JWT_SECRET,
+    { ttlSeconds: 60 * 60 * 24 * 30, epoch: user.session_epoch },
+  )
   return json({ token, user: toPrivateUser(user), deviceId })
 }

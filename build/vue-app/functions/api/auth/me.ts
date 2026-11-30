@@ -21,8 +21,8 @@ export const onRequestPatch = async (context: { request: Request; env: Env }) =>
   if (body.nickname !== undefined && (nickname.length < 2 || nickname.length > 24)) {
     return fail('昵称长度需在 2-24 个字符之间')
   }
-  if (body.avatarUrl !== undefined && avatarUrl && !/^https?:\/\//.test(avatarUrl)) {
-    return fail('头像需为 http(s) 链接')
+  if (body.avatarUrl !== undefined && avatarUrl && !/^https:\/\//.test(avatarUrl)) {
+    return fail('头像需为 https 链接')
   }
 
   const updates: string[] = []

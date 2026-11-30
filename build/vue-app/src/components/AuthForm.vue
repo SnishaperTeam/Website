@@ -67,6 +67,8 @@
         <p v-if="error" class="auth-error">{{ error }}</p>
         <p v-if="info" class="auth-info">{{ info }}</p>
 
+        <div v-if="mode === 'login' && turnstileSiteKey" ref="turnstileEl" class="turnstile-slot"></div>
+
         <button class="btn-geek auth-submit" type="submit" :disabled="busy">
           {{ busy ? '处理中...' : mode === 'login' ? '$ 登录' : mode === 'register' ? '$ 注册' : '$ 重置密码' }}
         </button>
@@ -83,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import { useAuth } from '@/composables/useAuth'
@@ -114,6 +116,47 @@ const otpCooldown = ref(0)
 const error = ref(typeof route.query.oauth_error === 'string' ? route.query.oauth_error : '')
 const info = ref('')
 const busy = ref(false)
+
+// Turnstile 人机校验（软门禁）：站点密钥未配置时不渲染组件、不携带 token
+const turnstileSiteKey = String(import.meta.env.VITE_TURNSTILE_SITE_KEY || '')
+const turnstileEl = ref<HTMLDivElement | null>(null)
+const turnstileToken = ref('')
+let turnstileWaitTimer = 0
+
+interface TurnstileApi {
+  render: (el: HTMLElement, opts: { sitekey: string; callback: (token: string) => void }) => unknown
+}
+
+onMounted(() => {
+  if (!turnstileSiteKey) return
+  // Turnstile 脚本为 async defer 加载，轮询等待 window.turnstile 出现，超时静默放弃
+  let waited = 0
+  turnstileWaitTimer = window.setInterval(() => {
+    const api = (window as unknown as { turnstile?: TurnstileApi }).turnstile
+    if (api) {
+      window.clearInterval(turnstileWaitTimer)
+      turnstileWaitTimer = 0
+      if (turnstileEl.value) {
+        api.render(turnstileEl.value, {
+          sitekey: turnstileSiteKey,
+          callback: (t: string) => {
+            turnstileToken.value = t
+          },
+        })
+      }
+      return
+    }
+    waited += 200
+    if (waited >= 10000) {
+      window.clearInterval(turnstileWaitTimer)
+      turnstileWaitTimer = 0
+    }
+  }, 200)
+})
+
+onBeforeUnmount(() => {
+  if (turnstileWaitTimer) window.clearInterval(turnstileWaitTimer)
+})
 
 function switchMode(next: 'login' | 'register' | 'reset') {
   mode.value = next
@@ -170,7 +213,7 @@ async function submit() {
   busy.value = true
   try {
     if (mode.value === 'login') {
-      await signIn(email.value, password.value)
+      await signIn(email.value, password.value, turnstileToken.value || undefined)
     } else if (mode.value === 'register') {
       await signUp({ email: email.value, password: password.value, nickname: nickname.value || undefined, otpCode: otpCode.value })
     } else {
@@ -308,6 +351,10 @@ async function submit() {
   margin: 0;
   font-size: 0.85rem;
   color: var(--color-text-secondary);
+}
+
+.turnstile-slot {
+  min-height: 65px;
 }
 
 .auth-submit {

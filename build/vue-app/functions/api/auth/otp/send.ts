@@ -1,11 +1,18 @@
 import { readBody, str } from '../../../_shared/auth'
 import { sendOtp } from '../../../_shared/otp'
 import { getDb } from '../../../_shared/db'
+import { checkRate, clientIp, rateLimited } from '../../../_shared/rateLimit'
 import { fail, isValidEmail, type Env } from '../../../_shared/types'
 
 const PURPOSES = new Set(['register', 'password_reset'])
+const OTP_RATE_LIMIT = 5 // 次/分钟/IP
 
 export const onRequestPost = async (context: { request: Request; env: Env }) => {
+  // per-IP 限流（5 次/分，叠加 sendOtp 内既有 60s/邮箱冷却）
+  if (!checkRate(`otp:${clientIp(context.request)}`, OTP_RATE_LIMIT, 60_000)) {
+    return rateLimited(60)
+  }
+
   const body = await readBody(context.request)
   if (body instanceof Response) return body
 

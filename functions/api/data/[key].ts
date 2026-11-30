@@ -47,12 +47,14 @@ export const onRequestPut = async (context: {
 
   const value = await context.request.text()
 
-  // DELETE + INSERT 兼容 Postgres/SQLite，桌面端是唯一写入方，无并发冲突
+  // 单语句原子 upsert（user_data 主键 (user_id, key)，Postgres/SQLite 两方言通用——spec FR-010）
   const db = getDb(context.env)
-  await db.prepare('DELETE FROM user_data WHERE user_id = ? AND key = ?')
-    .bind(auth.userId, key)
-    .run()
-  await db.prepare('INSERT INTO user_data (user_id, key, value) VALUES (?, ?, ?)')
+  await db.prepare(
+    `INSERT INTO user_data (user_id, key, value) VALUES (?, ?, ?)
+     ON CONFLICT(user_id, key) DO UPDATE SET
+       value = excluded.value,
+       updated_at = excluded.updated_at`,
+  )
     .bind(auth.userId, key, value)
     .run()
 

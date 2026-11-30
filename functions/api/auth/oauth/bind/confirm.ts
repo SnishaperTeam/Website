@@ -40,7 +40,8 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
   if (user.banned) return fail('账号已被封禁', 403)
 
   if (user.password_hash) {
-    const hash = await hashPassword(password, user.password_salt)
+    // 按行内 kdf_iterations 验证（NULL 视为旧 100k 哈希）
+    const hash = await hashPassword(password, user.password_salt, user.kdf_iterations ?? 100000)
     if (!timingSafeEqual(hash, user.password_hash)) return fail('密码错误', 401)
   }
 

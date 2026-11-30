@@ -53,7 +53,6 @@
           <div class="result-content">
             <h4 class="result-title">{{ result.title }}</h4>
             <p class="result-desc">{{ result.description }}</p>
-            <div class="result-snippet" v-if="result.matchInContent" v-html="result.snippet"></div>
             <span class="result-category">{{ result.category }}</span>
           </div>
           <Icon icon="mdi:arrow-right" class="result-arrow" />
@@ -609,26 +608,6 @@ defineExpose({ open, close })
 .search-empty i {
   margin-bottom: 12px;
   opacity: 0.5;
-}
-
-/* 搜索结果片段 */
-.result-snippet {
-  font-size: 0.78rem;
-  color: var(--color-text-muted);
-  line-height: 1.5;
-  margin-top: 4px;
-  padding: 6px 8px;
-  background: var(--color-bg-soft);
-  border-radius: var(--radius-sm);
-  border-left: 2px solid var(--color-primary);
-}
-
-.result-snippet :deep(mark) {
-  background: var(--color-primary);
-  color: white;
-  padding: 1px 3px;
-  border-radius: 2px;
-  font-weight: 400;
 }
 
 /* 加载状态 */

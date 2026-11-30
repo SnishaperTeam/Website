@@ -1,0 +1,1 @@
+import{E as e,I as t,M as n,U as r,t as i}from"./index-Cp_8cm0X.js";import{t as a}from"./ProjectTemplate-BAQ5yHIv.js";var o=n({__name:`SniShaperView`,setup(n){return(n,o)=>(t(),e(a,{config:r(i)},null,8,[`config`]))}});export{o as default};
