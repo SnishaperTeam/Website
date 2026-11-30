@@ -1,3 +1,4 @@
+import { timingSafeEqual } from './crypto'
 import type { Env } from './types'
 
 export type Provider = 'github' | 'google' | 'microsoft'
@@ -93,7 +94,7 @@ export async function openData<T>(value: string, secret: string): Promise<T | nu
   const dot = value.indexOf('.')
   if (dot <= 0) return null
   const payload = value.slice(0, dot)
-  if ((await hmacHex(secret, payload)) !== value.slice(dot + 1)) return null
+  if (!timingSafeEqual(await hmacHex(secret, payload), value.slice(dot + 1))) return null
   try {
     const data = JSON.parse(new TextDecoder().decode(fromB64url(payload))) as T & { exp?: number }
     if (!data.exp || data.exp < Date.now()) return null

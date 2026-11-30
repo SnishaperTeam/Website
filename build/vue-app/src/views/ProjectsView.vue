@@ -53,16 +53,6 @@ const staticProjects = [
   },
   {
     id: 4,
-    title: 'Snishaper-Droid',
-    description: 'SniShaper 的 Android 客户端：snishaper-core 引擎 + VpnService TUN，TLS 分片 / DoH-ECH / NAT64，无需 root',
-    category: '网络',
-    link: '/project/snishaper-droid',
-    external: false,
-    managed: false,
-    rawId: '',
-  },
-  {
-    id: 5,
     title: 'snishaper-core',
     description: 'SnishaperTeam 全系产品共用的 Go 核心库：代理引擎、规则演化、TUN、证书与订阅',
     category: '网络',

@@ -333,11 +333,10 @@ const noticeStatus = ref('')
 const noticeListStatus = ref('')
 const editing = ref<string | null>(null)
 
-type NoticeProduct = 'snishaper' | 'SnishaperDroid'
+type NoticeProduct = 'snishaper'
 const noticeProduct = ref<NoticeProduct>('snishaper')
 const noticeProducts = [
   { key: 'snishaper', label: 'SniShaper' },
-  { key: 'SnishaperDroid', label: 'Snishaper Droid' },
 ] as const
 const noticeQuery = computed(() => `product=${noticeProduct.value}`)
 

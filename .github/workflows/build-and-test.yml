@@ -31,14 +31,6 @@ jobs:
         working-directory: build/vue-app
         run: bun install --frozen-lockfile
 
-      - name: Create .env.local
-        working-directory: build/vue-app
-        shell: bash
-        run: |
-          printf '%s\n' "VITE_SUPABASE_URL=${{ secrets.VITE_SUPABASE_URL }}" > .env.local
-          printf '%s\n' "VITE_SUPABASE_ANON_KEY=${{ secrets.VITE_SUPABASE_ANON_KEY }}" >> .env.local
-          printf '%s\n' "VITE_ADMIN_EMAIL=${{ secrets.VITE_ADMIN_EMAIL }}" >> .env.local
-
       - name: Build project (bun)
         working-directory: build/vue-app
         run: bun run build
@@ -58,12 +50,6 @@ jobs:
           echo "✓ assets directory found ($(find assets -type f | wc -l) files)"
           echo "✓ blog directory found"
           echo "✓ project directory found"
-
-          if [ -d SniShaperWeb ]; then
-            echo "✓ SniShaperWeb directory found"
-          else
-            echo "⚠ SniShaperWeb directory not found (optional)"
-          fi
 
       - name: Check file timestamps
         shell: bash

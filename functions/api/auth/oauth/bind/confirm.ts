@@ -1,5 +1,5 @@
 import { readBody, str } from '../../../../_shared/auth'
-import { hashPassword } from '../../../../_shared/crypto'
+import { hashPassword, timingSafeEqual } from '../../../../_shared/crypto'
 import { getDb } from '../../../../_shared/db'
 import { bindAccount, issueCode } from '../../../../_shared/oauthFlow'
 import type { OAuthProfile, Provider } from '../../../../_shared/oauth'
@@ -41,7 +41,7 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
 
   if (user.password_hash) {
     const hash = await hashPassword(password, user.password_salt)
-    if (hash !== user.password_hash) return fail('密码错误', 401)
+    if (!timingSafeEqual(hash, user.password_hash)) return fail('密码错误', 401)
   }
 
   const profile: OAuthProfile = {

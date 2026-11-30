@@ -12,10 +12,10 @@ export const onRequestPost = async (context: {
     .first<{ id: string; likes: number }>()
   if (!row) return fail('文章不存在', 404)
 
-  const likes = row.likes + 1
+  // atomic increment; row.likes + 1 is only the display value
   await getDb(context.env)
-    .prepare('UPDATE user_posts SET likes = ? WHERE id = ?')
-    .bind(likes, row.id)
+    .prepare('UPDATE user_posts SET likes = likes + 1 WHERE id = ?')
+    .bind(row.id)
     .run()
-  return json({ likes })
+  return json({ likes: row.likes + 1 })
 }

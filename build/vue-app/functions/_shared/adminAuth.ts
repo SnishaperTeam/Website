@@ -1,4 +1,4 @@
-import { hashPassword, verifyJwt } from './crypto'
+import { hashPassword, timingSafeEqual, verifyJwt } from './crypto'
 import { getDb } from './db'
 import type { Env, UserRow } from './types'
 
@@ -31,7 +31,7 @@ export async function verifyAdminCredentials(
   if (!row || row.banned || !row.password_hash) return null
   if (!isAdminEmail(row.email, env)) return null
   const hash = await hashPassword(password, row.password_salt)
-  if (hash !== row.password_hash) return null
+  if (!timingSafeEqual(hash, row.password_hash)) return null
   return row
 }
 

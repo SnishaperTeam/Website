@@ -37,10 +37,17 @@ export const onRequestDelete = async (context: {
 
   const id = context.params.id
   const db = getDb(context.env)
+  await db.prepare(
+    'DELETE FROM comments WHERE post_slug IN (SELECT slug FROM user_posts WHERE author_id = ?)',
+  ).bind(id).run()
   await db.prepare('DELETE FROM comments WHERE user_id = ?').bind(id).run()
   await db.prepare('DELETE FROM user_favorites WHERE user_id = ?').bind(id).run()
   await db.prepare('DELETE FROM user_test_history WHERE user_id = ?').bind(id).run()
   await db.prepare('DELETE FROM user_posts WHERE author_id = ?').bind(id).run()
+  await db.prepare('DELETE FROM oauth_accounts WHERE user_id = ?').bind(id).run()
+  await db.prepare('DELETE FROM devices WHERE user_id = ?').bind(id).run()
+  await db.prepare('DELETE FROM device_login_codes WHERE user_id = ?').bind(id).run()
+  await db.prepare('DELETE FROM user_data WHERE user_id = ?').bind(id).run()
   await db.prepare('DELETE FROM users WHERE id = ?').bind(id).run()
 
   return okJson({ id })

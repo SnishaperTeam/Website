@@ -3,21 +3,28 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const src = path.join(__dirname, '..', 'dist')
-const dest = path.join(__dirname, '..', '..', '..')
+const projectRoot = path.join(__dirname, '..')
+const src = path.join(projectRoot, 'dist')
+const dest = path.join(projectRoot, '..', '..')
 
 if (!fs.existsSync(src)) { console.error('dist not found'); process.exit(1) }
 
+// content-hashed build output accumulates forever without an explicit clean
+for (const dir of ['assets', 'blog', 'project', 'api']) {
+  if (fs.existsSync(path.join(src, dir))) {
+    fs.rmSync(path.join(dest, dir), { recursive: true, force: true })
+  }
+}
+
 fs.cpSync(src, dest, { recursive: true, force: true })
 
-const projectRoot = path.join(__dirname, '..')
-for (const dir of ['functions', 'db']) {
-  const from = path.join(projectRoot, dir)
-  const to = path.join(dest, dir)
-  if (fs.existsSync(from)) {
-    fs.cpSync(from, to, { recursive: true, force: true })
-    console.log(`Deployed ${from} -> ${to}`)
-  }
+// root functions/ is the source of truth; refresh the mirror wrangler packages (sibling of dist)
+const functionsSrc = path.join(dest, 'functions')
+const functionsMirror = path.join(projectRoot, 'functions')
+if (fs.existsSync(functionsSrc)) {
+  fs.rmSync(functionsMirror, { recursive: true, force: true })
+  fs.cpSync(functionsSrc, functionsMirror, { recursive: true })
+  console.log(`Synced ${functionsSrc} -> ${functionsMirror}`)
 }
 
 const rootWrangler = path.join(dest, 'wrangler.toml')

@@ -61,7 +61,7 @@ md.renderer.rules.heading_open = (tokens, idx) => {
   const nextToken = tokens[idx + 1]
   const text = nextToken.children?.reduce((acc: string, t: any) => acc + t.content, '') || ''
   const id = slugify(text) || `heading-${idx}`
-  return `<h${token.tagLevel} id="${id}"><a class="header-anchor" href="#${id}" aria-hidden="true"></a>`
+  return `<h${token.tag} id="${id}"><a class="header-anchor" href="#${id}" aria-hidden="true"></a>`
 }
 
 const defaultRender =

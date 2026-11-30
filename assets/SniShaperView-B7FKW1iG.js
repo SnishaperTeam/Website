@@ -1,1 +1,0 @@
-import{N as e,m as t,s as n,x as r}from"./runtime-core.esm-bundler-7NFZEprJ.js";import{t as i}from"./ProjectTemplate-CsoV37VB.js";import{t as a}from"./index-DGNlpwkn.js";var o=t({__name:`SniShaperView`,setup(t){return(t,o)=>(r(),n(i,{config:e(a)},null,8,[`config`]))}});export{o as default};

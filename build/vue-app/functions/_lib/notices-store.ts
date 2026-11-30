@@ -1,3 +1,4 @@
+import { timingSafeEqual } from '../_shared/crypto'
 import { resolveAdmin, type AdminEnv } from '../_shared/adminAuth'
 
 export interface NoticeRecord {
@@ -230,17 +231,10 @@ export async function writeDocument(
     throw new Error(`github write failed: HTTP ${response.status} ${detail.slice(0, 240)}`)
   }
   const payload = (await response.json()) as { content?: { sha?: string } }
-  await caches.default.delete(target.cacheKey)
+  if (typeof caches !== 'undefined') {
+    await caches.default.delete(target.cacheKey)
+  }
   return payload.content?.sha ?? null
-}
-
-export function timingSafeEq(a: string, b: string): boolean {
-  const left = new TextEncoder().encode(a)
-  const right = new TextEncoder().encode(b)
-  if (left.length !== right.length) return false
-  let diff = 0
-  for (let i = 0; i < left.length; i++) diff |= left[i] ^ right[i]
-  return diff === 0
 }
 
 function bytesToHex(buffer: ArrayBuffer): string {
@@ -287,7 +281,7 @@ export async function verifySessionToken(token: string, secret: string): Promise
   }
   if (!Number.isFinite(expiry) || expiry <= Date.now()) return false
   const signature = await hmac(secret, `notice-session.${expiry}`)
-  return timingSafeEq(token.slice(dot + 1), signature)
+  return timingSafeEqual(token.slice(dot + 1), signature)
 }
 
 const loginAttempts = new Map<string, { fails: number; lockedUntil: number }>()

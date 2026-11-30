@@ -1,4 +1,4 @@
-import { hashPassword, signJwt } from '../../_shared/crypto'
+import { hashPassword, signJwt, timingSafeEqual } from '../../_shared/crypto'
 import { readBody, str } from '../../_shared/auth'
 import { getDb } from '../../_shared/db'
 import { fail, json, toPrivateUser, type Env, type UserRow } from '../../_shared/types'
@@ -19,7 +19,7 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
   if (!row.password_hash) return fail('该账号使用第三方登录，请先设置密码或使用快捷登录', 401)
 
   const hash = await hashPassword(password, row.password_salt)
-  if (hash !== row.password_hash) return fail('邮箱或密码错误', 401)
+  if (!timingSafeEqual(hash, row.password_hash)) return fail('邮箱或密码错误', 401)
 
   const token = await signJwt({ sub: row.id, email: row.email }, context.env.JWT_SECRET)
   return json({ token, user: toPrivateUser(row) })

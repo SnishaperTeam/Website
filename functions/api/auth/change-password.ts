@@ -1,4 +1,4 @@
-import { hashPassword, newSalt, signJwt } from '../../_shared/crypto'
+import { hashPassword, newSalt, signJwt, timingSafeEqual } from '../../_shared/crypto'
 import { readBody, requireUser, str } from '../../_shared/auth'
 import { getDb } from '../../_shared/db'
 import { fail, json, type Env } from '../../_shared/types'
@@ -18,7 +18,7 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
 
   if (auth.row.password_hash) {
     const currentHash = await hashPassword(currentPassword, auth.row.password_salt)
-    if (currentHash !== auth.row.password_hash) return fail('当前密码错误', 401)
+    if (!timingSafeEqual(currentHash, auth.row.password_hash)) return fail('当前密码错误', 401)
   }
 
   const salt = newSalt()
