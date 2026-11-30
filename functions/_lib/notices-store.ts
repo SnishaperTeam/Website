@@ -41,7 +41,6 @@ export const SESSION_TTL_MS = 12 * 60 * 60 * 1000
 
 const DEFAULT_REPO = 'SnishaperTeam/Website'
 const DEFAULT_FILE = 'build/vue-app/notices/notices.json'
-const FW_FILE = 'build/vue-app/notices/flowweaver.json'
 const DROID_FILE = 'build/vue-app/notices/SnishaperDroid.json'
 const DEFAULT_BRANCH = 'main'
 const LEVELS = ['info', 'important', 'critical']
@@ -52,13 +51,6 @@ export const DEFAULT_TARGET: StoreTarget = {
   file: DEFAULT_FILE,
   branch: DEFAULT_BRANCH,
   cacheKey: 'https://notices.jetcpp.ccwu.cc/api/notices',
-}
-
-export const FW_TARGET: StoreTarget = {
-  repo: DEFAULT_REPO,
-  file: FW_FILE,
-  branch: DEFAULT_BRANCH,
-  cacheKey: 'https://notices.jetcpp.ccwu.cc/api/notices?product=flowweaver',
 }
 
 export const DROID_TARGET: StoreTarget = {
@@ -73,7 +65,6 @@ export const CACHE_TTL = 60
 
 export function targetFromProduct(product: string | null): StoreTarget | null {
   if (product === 'snishaper') return DEFAULT_TARGET
-  if (product === 'flowweaver') return FW_TARGET
   if (product === 'SnishaperDroid') return DROID_TARGET
   return null
 }
