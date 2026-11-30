@@ -55,11 +55,6 @@ const router = createRouter({
       component: () => import('../views/SniShaperView.vue'),
     },
     {
-      path: '/project/snishaper-droid',
-      name: 'project-snishaper-droid',
-      component: () => import('../views/SnishaperDroidView.vue'),
-    },
-    {
       path: '/project/snishaper-core',
       name: 'project-snishaper-core',
       component: () => import('../components/ProjectTemplate.vue'),
