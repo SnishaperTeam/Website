@@ -5,12 +5,18 @@ import { json, newId, type Env } from '../../_shared/types'
 
 // 设备登录码字符集：去掉易混淆的 0/O/1/I/L
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+// 256 以内最大的 31 倍数：拒绝采样阈值，消除 % 偏置（CodeQL js/biased-cryptographic-random）
+const CODE_MAX_BYTE = Math.floor(256 / CODE_ALPHABET.length) * CODE_ALPHABET.length
 export const CODE_TTL_SECONDS = 5 * 60
 
 function genCode(): string {
-  const arr = crypto.getRandomValues(new Uint8Array(8))
+  const buf = new Uint8Array(1)
   let code = ''
-  for (let i = 0; i < 8; i++) code += CODE_ALPHABET[arr[i] % CODE_ALPHABET.length]
+  while (code.length < 8) {
+    crypto.getRandomValues(buf)
+    if (buf[0] >= CODE_MAX_BYTE) continue
+    code += CODE_ALPHABET[buf[0] % CODE_ALPHABET.length]
+  }
   return code
 }
 

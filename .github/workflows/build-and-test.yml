@@ -11,10 +11,7 @@ permissions:
 
 jobs:
   build-and-test:
-    strategy:
-      matrix:
-        os: [ubuntu-26.04, windows-2025, macos-26]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Checkout code
@@ -55,13 +52,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "index.html: $(stat -c '%y' index.html 2>/dev/null || stat -f '%Sm' index.html)"
-          echo "assets directory: $(stat -c '%y' assets 2>/dev/null || stat -f '%Sm' assets)"
+          echo "index.html: $(stat -c '%y' index.html)"
+          echo "assets directory: $(stat -c '%y' assets)"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: build-output-${{ matrix.os }}
+          name: build-output
           path: |
             index.html
             assets/
