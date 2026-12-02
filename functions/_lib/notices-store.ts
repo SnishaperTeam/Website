@@ -25,6 +25,7 @@ export interface NoticeDocument {
 
 export interface StoreEnv {
   GITHUB_NOTICE_TOKEN?: string
+  NOTICE_ADMIN_TOKEN?: string
   NOTICE_ADMIN_EMAIL?: string
   NOTICE_REPO?: string
   NOTICE_FILE?: string
@@ -314,6 +315,14 @@ export function recordLoginSuccess(ip: string): void {
 }
 
 export async function requireAdmin(request: Request, env: StoreEnv): Promise<Response | null> {
+  // Static token path for CI (release announcements): /api/admin/session is
+  // blocked by a Cloudflare managed challenge on datacenter IPs, so the
+  // release pipeline authenticates with a shared secret header instead.
+  const adminToken = (env.NOTICE_ADMIN_TOKEN || '').trim()
+  if (adminToken) {
+    const provided = (request.headers.get('X-Admin-Token') || '').trim()
+    if (provided && timingSafeEqual(provided, adminToken)) return null
+  }
   const row = await resolveAdmin(request, env as unknown as AdminEnv)
   if (row) return null
   return jsonResponse({ ok: false, error: 'unauthorized' }, 401)

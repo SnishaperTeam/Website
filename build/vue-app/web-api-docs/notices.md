@@ -75,6 +75,10 @@ POST /api/notices?product=snishaper        （管理员）
 
 body 为 Notice 对象（`id` 相同视为替换，置顶优先、其余按发布时间倒序）。成功返回 `200`（替换）或 `201`（新建），带 `{ "ok": true, "replaced": bool, "version": n, "notice": Notice }`。
 
+## CI 静态令牌
+
+除管理员 JWT 外，公告写接口（`POST /api/notices`、`PATCH`/`DELETE /api/notices/:id`）接受静态令牌认证：请求头 `X-Admin-Token: <token>`，令牌来自服务端环境变量 `NOTICE_ADMIN_TOKEN`（恒时比较）。供 release CI 使用——`/api/admin/session` 登录对数据中心 IP 会被 Cloudflare managed challenge 拦截，而 `/api/notices` 本身可直达。令牌泄露即等于公告发布/删除权限，应定期轮换。
+
 ## 更新公告
 
 ```
