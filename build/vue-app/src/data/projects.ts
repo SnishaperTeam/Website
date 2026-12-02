@@ -275,6 +275,7 @@ export const snishaperConfig: SoftwareProjectConfig = {
     { key: 'linux-deb', icon: 'mdi:linux', title: 'Linux deb 包', pattern: /\.deb$/i },
     { key: 'linux-rpm', icon: 'mdi:linux', title: 'Linux rpm 包', pattern: /\.rpm$/i },
     { key: 'linux-portable', icon: 'mdi:archive', title: 'Linux 便携版 (tar.gz)', pattern: /^snishaper-linux-[\w-]+\.tar\.gz$/i },
+    { key: 'softrouter', icon: 'mdi:router-network', title: '软路由包 (tar.gz)', pattern: /^snishaper-softrouter-.+\.tar\.gz$/i },
     { key: 'cli', icon: 'mdi:console-line', title: 'CLI 命令行版', pattern: /^snishaper-cli-.+\.(zip|tar\.gz|7z)$/i },
     { key: 'updater', icon: 'mdi:update', title: '更新器 (exe)', pattern: /^SniShaperUpdater-/i },
     { key: 'updater-meta', icon: 'mdi:file-cog', title: '更新器元数据与签名', pattern: /^updater-(manifest|public-key)[\w.-]*\.(json|sig|txt)$/i },
