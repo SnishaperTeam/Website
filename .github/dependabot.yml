@@ -3,10 +3,7 @@ updates:
   - package-ecosystem: bun
     directory: /build/vue-app
     schedule:
-      interval: weekly
-      day: monday
-      time: "09:00"
-      timezone: Asia/Shanghai
+      interval: daily
     open-pull-requests-limit: 3
     groups:
       all-dependencies:
@@ -21,10 +18,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
-      time: "09:00"
-      timezone: Asia/Shanghai
+      interval: daily
     open-pull-requests-limit: 3
     groups:
       all-actions:
