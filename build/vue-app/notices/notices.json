@@ -1,6 +1,6 @@
 {
-  "version": 12,
-  "updated_at": "2026-12-09T14:47:14.010Z",
+  "version": 13,
+  "updated_at": "2026-12-09T15:21:16.003Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,6 +13,18 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
+    },
+    {
+      "id": "__bearer_test__",
+      "title": "Bearer token test",
+      "title_en": "Bearer token test",
+      "title_ru": "Bearer token test",
+      "body": "bearer auth test",
+      "body_en": "bearer auth test",
+      "body_ru": "bearer auth test",
+      "level": "info",
+      "published_at": "2026-12-09T15:21:20Z",
+      "pinned": false
     },
     {
       "id": "__local_ascii_test__",
