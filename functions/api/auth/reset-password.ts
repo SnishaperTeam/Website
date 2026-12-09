@@ -26,10 +26,10 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
 
   const salt = newSalt()
   const passwordHash = await hashPassword(password, salt)
-  // 600k 哈希 + session_epoch + 1：重置密码吊销全部已签发凭证（spec FR-006）
+  // 100k 哈希（Workers 上限）+ session_epoch + 1：重置密码吊销全部已签发凭证（spec FR-006）
   await db
     .prepare(
-      `UPDATE users SET password_hash = ?, password_salt = ?, kdf_iterations = 600000,
+      `UPDATE users SET password_hash = ?, password_salt = ?, kdf_iterations = 100000,
        session_epoch = session_epoch + 1, updated_at = datetime('now')
        WHERE id = ?`,
     )

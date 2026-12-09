@@ -5,7 +5,7 @@ import { checkRate, clientIp, rateLimited } from '../../_shared/rateLimit'
 import { fail, json, toPrivateUser, type Env, type UserRow } from '../../_shared/types'
 
 const LOGIN_RATE_LIMIT = 10 // 次/分钟/IP
-const KDF_TARGET = 600000
+const KDF_TARGET = 100000 // Workers WebCrypto PBKDF2 硬上限
 
 export const onRequestPost = async (context: { request: Request; env: Env }) => {
   // per-IP 限流（单 isolate 内存态，WAF 全局规则见部署清单）
@@ -42,7 +42,7 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
   const hash = await hashPassword(password, row.password_salt, iterations)
   if (!timingSafeEqual(hash, row.password_hash)) return fail('邮箱或密码错误', 401)
 
-  // 惰性升级：存量 <600k 哈希验证通过后以新盐 + 600k 重哈希落库（spec FR-005）
+  // 惰性升级：存量低于目标的哈希验证通过后以新盐 + 目标迭代重哈希落库（spec FR-005）
   if (iterations < KDF_TARGET) {
     const salt = newSalt()
     const newHash = await hashPassword(password, salt, KDF_TARGET)

@@ -31,11 +31,12 @@ export function randomHex(bytes: number): string {
   return bufToHex(arr.buffer as ArrayBuffer)
 }
 
-// iterations 参数化：600k 为新基线；存量哈希验证时按行内 kdf_iterations 传入（NULL 视为 100000）
+// iterations 参数化：100k 为基线（Workers WebCrypto 硬上限，>100000 抛 NotSupportedError）；
+// 存量哈希验证时按行内 kdf_iterations 传入（NULL 视为 100000）
 export async function hashPassword(
   password: string,
   saltHex: string,
-  iterations = 600000,
+  iterations = 100000,
 ): Promise<string> {
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, [
     'deriveBits',
