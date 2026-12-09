@@ -1,6 +1,6 @@
 {
-  "version": 14,
-  "updated_at": "2026-12-09T15:21:18.752Z",
+  "version": 15,
+  "updated_at": "2026-12-09T15:21:21.437Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,20 +13,6 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
-    },
-    {
-      "id": "__local_ascii_test__",
-      "title": "SniShaper v1.31.0-alpha.7 发布",
-      "title_en": "SniShaper v1.31.0-alpha.7 released",
-      "title_ru": "Выпущен SniShaper v1.31.0-alpha.7",
-      "body": "本地 ASCII 头部验证测试。\n\n完整更新日志与下载资产见本次发版页面：https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.7",
-      "body_en": "local header validation test.\n\nFull release notes: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.7",
-      "body_ru": "локальная проверка.\n\nПолные примечания: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.7",
-      "level": "info",
-      "published_at": "2026-12-09T14:47:18Z",
-      "link": "https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.7",
-      "link_text": "查看本次发版说明",
-      "pinned": false
     },
     {
       "id": "release-v1.30.3.3",
