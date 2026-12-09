@@ -34,15 +34,15 @@ export async function verifyAdminCredentials(
   const iterations = row.kdf_iterations ?? 100000
   const hash = await hashPassword(password, row.password_salt, iterations)
   if (!timingSafeEqual(hash, row.password_hash)) return null
-  // 惰性升级：存量 <600k 哈希验证通过后以新盐 + 600k 重哈希落库（与 login.ts 路径一致）
-  if (iterations < 600000) {
+  // 惰性升级：存量低迭代哈希验证通过后以新盐 + 100k 重哈希落库（Workers 上限，与 login.ts 一致）
+  if (iterations < 100000) {
     const salt = newSalt()
-    const newHash = await hashPassword(password, salt, 600000)
+    const newHash = await hashPassword(password, salt, 100000)
     await getDb(env)
       .prepare(
         'UPDATE users SET password_hash = ?, password_salt = ?, kdf_iterations = ?, updated_at = datetime(\'now\') WHERE id = ?',
       )
-      .bind(newHash, salt, 600000, row.id)
+      .bind(newHash, salt, 100000, row.id)
       .run()
   }
   return row
