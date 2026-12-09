@@ -1,6 +1,6 @@
 {
-  "version": 15,
-  "updated_at": "2026-12-09T15:21:21.437Z",
+  "version": 16,
+  "updated_at": "2026-12-09T15:35:06.856Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,6 +13,20 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
+    },
+    {
+      "id": "release-v1.31.0-alpha.7",
+      "title": "SniShaper v1.31.0-alpha.7 发布",
+      "title_en": "SniShaper v1.31.0-alpha.7 released",
+      "title_ru": "Выпущен SniShaper v1.31.0-alpha.7",
+      "body": "SniShaper 的新版本发布了，增加了规则导入和合并功能，允许用户更容易地管理和导出规则。同时，添加了自定义前置 SNI 输入、IP 复制和可重新应用的规则，提高了工具的可用性。另外，修复了多个 bug 和性能问题，改善了用户体验。\n\n完整更新日志与下载资产见本次发版页面：https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.7",
+      "body_en": "A new version of SniShaper has been released, featuring a relocated rules import and merge functionality for easier management and export. Custom fronting SNI input, IP copy, and re-appliable rules have been introduced, enhancing the tool's capabilities. Additionally, several bugs and performance issues have been fixed, improving the overall user experience.\n\nFull release notes and downloadable assets: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.7",
+      "body_ru": "Выпущена новая версия SniShaper, в которой добавлена функция импорта и слияния правил, что позволяет пользователям более легко управлять и экспортировать правила. Также добавлены настраиваемый входной SNI, копирование IP и повторно применяемые правила, что повышает функциональность инструмента. Кроме того, исправлены несколько ошибок и проблем с производительностью, что улучшает общий пользовательский опыт.\n\nПолные примечания и файлы выпуска: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.7",
+      "level": "info",
+      "published_at": "2026-12-09T15:34:51Z",
+      "link": "https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.7",
+      "link_text": "查看本次发版说明",
+      "pinned": false
     },
     {
       "id": "release-v1.30.3.3",
