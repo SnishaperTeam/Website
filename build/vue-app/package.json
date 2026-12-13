@@ -38,5 +38,10 @@
     "vite": "^8.4.2",
     "vitepress": "^1.6.4",
     "tsx": "^4.23.15"
+  },
+  "overrides": {
+    "vitepress": {
+      "vite": "^6.4.4"
+    }
   }
 }
