@@ -1,6 +1,6 @@
 import { getDb } from '../../../_shared/db'
 import { fail, json, type Env } from '../../../_shared/types'
-import { resolveOwner } from '../../_shared/owner'
+import { resolveOwner } from '../../../_shared/owner'
 
 interface OrnamentRow {
   id: string

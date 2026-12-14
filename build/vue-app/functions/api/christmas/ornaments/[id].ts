@@ -1,7 +1,7 @@
 import { getDb } from '../../../_shared/db'
 import { fail, json, type Env } from '../../../_shared/types'
 import { checkRate, clientIp, rateLimited } from '../../../_shared/rateLimit'
-import { resolveOwner } from '../../_shared/owner'
+import { resolveOwner } from '../../../_shared/owner'
 
 // DELETE /api/christmas/ornaments/:id → 树的主人可以撤下礼物
 export const onRequestDelete = async (context: {
