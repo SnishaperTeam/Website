@@ -129,7 +129,7 @@ onMounted(() => {
       <li><RouterLink to="/about">[关于]</RouterLink></li>
       <li><RouterLink to="/tests">[测评]</RouterLink></li>
       <li><RouterLink to="/emergency">[求助]</RouterLink></li>
-      <li><RouterLink to="/christmas">[圣诞]</RouterLink></li>
+      <li><RouterLink to="/christmas">[圣诞树]</RouterLink></li>
     </ul>
     <div class="geek-nav-actions">
       <a class="nav-icon-btn" href="https://github.com/dongzheyu" target="_blank" title="GitHub">

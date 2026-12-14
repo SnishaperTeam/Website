@@ -1,29 +1,134 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { apiRequest } from '@/composables/useSiteData'
-import { myTrees, markTreeMine, type CreateTreeResult } from '@/data/christmas'
+import { useAuth } from '@/composables/useAuth'
+import {
+  clearXmasSession,
+  markTreeMine,
+  myTrees,
+  saveXmasSession,
+  xmasAccount,
+  xmasHeaders,
+  xmasToken,
+  type ChristmasAccount,
+  type CreateTreeResult,
+  type MyTreeInfo,
+} from '@/data/christmas'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
+const { user } = useAuth()
+
 const creating = ref(false)
 const createError = ref('')
 const codeInput = ref('')
 const codeError = ref('')
 const mine = ref<string[]>([])
+const serverTrees = ref<MyTreeInfo[]>([])
+
+// 圣诞账号（昵称+密码，独立于主站登录）
+const account = ref<ChristmasAccount | null>(xmasAccount())
+const authMode = ref<'register' | 'login'>('register')
+const accNickname = ref('')
+const accPassword = ref('')
+const accError = ref('')
+const accBusy = ref(false)
+
+const treeEntries = computed(() => {
+  const seen = new Set<string>()
+  const entries: { code: string; localOnly: boolean }[] = []
+  for (const t of serverTrees.value) {
+    if (!seen.has(t.code)) {
+      seen.add(t.code)
+      entries.push({ code: t.code, localOnly: false })
+    }
+  }
+  for (const code of mine.value) {
+    if (!seen.has(code)) {
+      seen.add(code)
+      entries.push({ code, localOnly: true })
+    }
+  }
+  return entries
+})
 
 function refreshMine() {
   mine.value = myTrees()
 }
 
-onMounted(refreshMine)
+async function loadServerTrees() {
+  if (!user.value && !xmasToken()) {
+    serverTrees.value = []
+    return
+  }
+  try {
+    const data = await apiRequest<{ trees: MyTreeInfo[] }>('/api/christmas/my-trees', {
+      headers: xmasHeaders(),
+    })
+    serverTrees.value = data.trees || []
+  } catch {
+    serverTrees.value = []
+  }
+}
+
+// 主站已登录且还有圣诞账号会话 → 数据合并到主站，之后不再需要圣诞会话
+async function autoLink() {
+  if (!user.value || !xmasToken()) return
+  try {
+    await apiRequest('/api/christmas/auth/link', { method: 'POST', headers: xmasHeaders() })
+    clearXmasSession()
+    account.value = null
+  } catch {
+    /* 绑定失败不影响使用，下次再试 */
+  }
+  await loadServerTrees()
+}
+
+watch(user, (u) => {
+  if (u) void autoLink()
+  else void loadServerTrees()
+}, { immediate: true })
+
+async function submitAccount() {
+  if (accBusy.value) return
+  accError.value = ''
+  accBusy.value = true
+  try {
+    const path = authMode.value === 'register'
+      ? '/api/christmas/auth/register'
+      : '/api/christmas/auth/login'
+    const data = await apiRequest<{ token: string; account: ChristmasAccount }>(path, {
+      method: 'POST',
+      body: JSON.stringify({ nickname: accNickname.value.trim(), password: accPassword.value }),
+    })
+    saveXmasSession(data.token, data.account)
+    account.value = data.account
+    accNickname.value = ''
+    accPassword.value = ''
+    await loadServerTrees()
+  } catch (e) {
+    accError.value = e instanceof Error ? e.message : '操作失败，请重试'
+  } finally {
+    accBusy.value = false
+  }
+}
+
+function logoutXmas() {
+  clearXmasSession()
+  account.value = null
+  void loadServerTrees()
+}
 
 async function createTree() {
   if (creating.value) return
   creating.value = true
   createError.value = ''
   try {
-    const data = await apiRequest<CreateTreeResult>('/api/christmas/trees', { method: 'POST' })
+    const data = await apiRequest<CreateTreeResult>('/api/christmas/trees', {
+      method: 'POST',
+      headers: xmasHeaders(),
+    })
     markTreeMine(data.code)
     router.push(`/christmas/${data.code}?new=1`)
   } catch (e) {
@@ -42,6 +147,8 @@ function goTree() {
   codeError.value = ''
   router.push(`/christmas/${code}`)
 }
+
+onMounted(refreshMine)
 </script>
 
 <template>
@@ -67,6 +174,45 @@ function goTree() {
           平安夜 20:00，所有的悄悄话一起揭晓。
         </p>
       </header>
+
+      <section class="xmas-card">
+        <h2 class="xmas-card-title"><Icon icon="mdi:account-circle" width="20" /> 圣诞账号</h2>
+        <template v-if="user">
+          <p class="xmas-hint" style="margin:0">
+            已登录主站（{{ user.nickname }}），新种的树会自动存进你的账号，个人主页也能看到。
+          </p>
+        </template>
+        <template v-else-if="account">
+          <p class="xmas-hint" style="margin:0">
+            当前圣诞账号：<b>{{ account.nickname }}</b>，种下的树会保存在账号里。
+          </p>
+          <button class="xmas-btn xmas-btn-plain" @click="logoutXmas">
+            <Icon icon="mdi:logout" width="16" /> 退出圣诞账号
+          </button>
+        </template>
+        <template v-else>
+          <p class="xmas-hint">注册只需昵称和密码，不需要邮箱。不注册也能玩，树会先记在这台设备上。</p>
+          <input v-model="accNickname" class="xmas-input xmas-stack" maxlength="20" placeholder="昵称">
+          <input
+            v-model="accPassword"
+            class="xmas-input xmas-stack"
+            type="password"
+            maxlength="72"
+            placeholder="密码（至少 6 位）"
+            @keyup.enter="submitAccount"
+          >
+          <div class="xmas-row">
+            <button class="xmas-btn xmas-btn-primary" :disabled="accBusy" @click="submitAccount">
+              <Icon :icon="authMode === 'register' ? 'mdi:sprout' : 'mdi:login'" width="16" />
+              {{ accBusy ? '请稍候…' : authMode === 'register' ? '注册并登录' : '登录' }}
+            </button>
+            <button type="button" class="xmas-linklike" @click="authMode = authMode === 'register' ? 'login' : 'register'">
+              {{ authMode === 'register' ? '已有账号？去登录' : '没有账号？去注册' }}
+            </button>
+          </div>
+          <p v-if="accError" class="xmas-error">{{ accError }}</p>
+        </template>
+      </section>
 
       <section class="xmas-card">
         <h2 class="xmas-card-title"><Icon icon="mdi:pine-tree" width="20" /> 种一棵新树</h2>
@@ -96,13 +242,14 @@ function goTree() {
         <p v-if="codeError" class="xmas-error">{{ codeError }}</p>
       </section>
 
-      <section v-if="mine.length" class="xmas-card">
+      <section v-if="treeEntries.length" class="xmas-card">
         <h2 class="xmas-card-title"><Icon icon="mdi:bookmark-outline" width="20" /> 我的圣诞树</h2>
         <ul class="xmas-mine">
-          <li v-for="code in mine" :key="code">
-            <RouterLink :to="`/christmas/${code}`" class="xmas-mine-link">
-              <Icon icon="mdi:pine-tree" width="16" /> {{ code }}
+          <li v-for="entry in treeEntries" :key="entry.code">
+            <RouterLink :to="`/christmas/${entry.code}`" class="xmas-mine-link">
+              <Icon icon="mdi:pine-tree" width="16" /> {{ entry.code }}
             </RouterLink>
+            <span v-if="entry.localOnly" class="xmas-local-tag">仅本机</span>
           </li>
         </ul>
       </section>
@@ -302,6 +449,31 @@ function goTree() {
   transition: background 0.15s ease;
 }
 .xmas-mine-link:hover { background: #f0dfc2; }
+.xmas-mine li { display: inline-flex; align-items: center; gap: 6px; }
+.xmas-local-tag {
+  font-size: 11px;
+  color: #b3997d;
+  border: 1px solid #ecdcc0;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.xmas-btn-plain {
+  background: #f6ead6;
+  color: #7c5a3a;
+  margin-top: 12px;
+}
+.xmas-stack { margin-bottom: 10px; }
+.xmas-linklike {
+  border: none;
+  background: none;
+  color: #3e7d5a;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+  font-family: inherit;
+  padding: 0;
+}
+.xmas-linklike:hover { color: #2f6647; }
 .xmas-footer {
   text-align: center;
   font-size: 13px;

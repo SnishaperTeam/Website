@@ -179,6 +179,32 @@
         <HistoryList v-else :history="historyRecords" @item-click="openHistory" @clear="clearHistory" />
       </section>
 
+      <div class="divider-geek mb-40" style="margin-left:40px;"><span>christmas trees</span></div>
+
+      <section class="mb-40" style="padding-left:40px; padding-right:40px;">
+        <div class="term-block profile-block">
+          <div class="term-bar">
+            <span class="term-dot"></span>
+            <span class="term-dot"></span>
+            <span class="term-dot"></span>
+            <span class="profile-bar-title">christmas-trees.json</span>
+          </div>
+          <div class="term-body">
+            <p class="text-dim" style="margin-top:0;">
+              你种下的圣诞树。留言会在平安夜 20:00 统一揭晓。
+            </p>
+            <div v-for="t in christmasTrees" :key="t.code" class="oauth-line">
+              <Icon icon="mdi:pine-tree" width="18" />
+              <RouterLink :to="`/christmas/${t.code}`" class="oauth-name">{{ t.code }}</RouterLink>
+              <span class="profile-meta">{{ t.ornaments }} 件礼物 · 种于 {{ formatDate(t.createdAt) }}</span>
+            </div>
+            <p v-if="christmasTrees.length === 0" class="text-dim">
+              还没有种过圣诞树，去 <RouterLink to="/christmas" style="text-decoration:underline;">/christmas</RouterLink> 种一棵。
+            </p>
+          </div>
+        </div>
+      </section>
+
       <div class="divider-geek mb-40" style="margin-left:40px;"><span>danger zone</span></div>
 
       <section class="mb-60" style="padding-left:40px; padding-right:40px;">
@@ -215,6 +241,7 @@ import { Icon } from '@iconify/vue'
 import FavoritesList from '@/components/FavoritesList.vue'
 import HistoryList from '@/components/HistoryList.vue'
 import { useAuth, type AuthUser } from '@/composables/useAuth'
+import type { MyTreeInfo } from '@/data/christmas'
 import { useFavorites, useHistory, type FavoriteItem } from '@/composables/useStore'
 import { uploadImage } from '@/composables/useMedia'
 import {
@@ -296,6 +323,21 @@ interface DeviceItem {
 }
 const devices = ref<DeviceItem[]>([])
 const deviceMsg = ref('')
+
+const christmasTrees = ref<MyTreeInfo[]>([])
+
+async function loadChristmasTrees() {
+  if (!isSelf.value) return
+  try {
+    const res = await fetch('/api/christmas/my-trees', {
+      headers: { Authorization: `Bearer ${getToken()}` },
+    })
+    const data = (await res.json().catch(() => ({}))) as { trees?: MyTreeInfo[] }
+    christmasTrees.value = data.trees || []
+  } catch {
+    christmasTrees.value = []
+  }
+}
 
 async function loadDevices() {
   if (!isSelf.value) return
@@ -483,11 +525,13 @@ onMounted(() => {
   loadHistory()
   loadProfile()
   loadOAuthAccounts()
+  loadChristmasTrees()
 })
 
 watch([userId, user], () => {
   loadProfile()
   loadOAuthAccounts()
+  loadChristmasTrees()
 })
 </script>
 

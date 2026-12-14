@@ -32,6 +32,55 @@ export interface CreateTreeResult {
   revealAt: string
 }
 
+export interface ChristmasAccount {
+  id: string
+  nickname: string
+}
+
+export interface MyTreeInfo {
+  code: string
+  revealAt: string
+  createdAt: string
+  ornaments: number
+}
+
+// 圣诞账号会话（独立于主站登录，仅昵称+密码）
+const XMAS_TOKEN_KEY = 'christmas_token'
+const XMAS_ACCOUNT_KEY = 'christmas_account'
+
+export function xmasToken(): string {
+  return localStorage.getItem(XMAS_TOKEN_KEY) || ''
+}
+
+export function xmasAccount(): ChristmasAccount | null {
+  try {
+    const raw = localStorage.getItem(XMAS_ACCOUNT_KEY)
+    if (!raw) return null
+    const obj = JSON.parse(raw) as Partial<ChristmasAccount>
+    if (obj && typeof obj.id === 'string' && typeof obj.nickname === 'string') {
+      return { id: obj.id, nickname: obj.nickname }
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+export function saveXmasSession(token: string, account: ChristmasAccount) {
+  localStorage.setItem(XMAS_TOKEN_KEY, token)
+  localStorage.setItem(XMAS_ACCOUNT_KEY, JSON.stringify(account))
+}
+
+export function clearXmasSession() {
+  localStorage.removeItem(XMAS_TOKEN_KEY)
+  localStorage.removeItem(XMAS_ACCOUNT_KEY)
+}
+
+export function xmasHeaders(): Record<string, string> {
+  const token = xmasToken()
+  return token ? { 'X-Christmas-Token': token } : {}
+}
+
 const MINE_KEY = 'christmas_mine'
 
 export function myTrees(): string[] {

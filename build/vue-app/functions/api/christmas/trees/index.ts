@@ -2,6 +2,7 @@ import { readBody } from '../../../_shared/auth'
 import { getDb } from '../../../_shared/db'
 import { fail, json, newId, type Env } from '../../../_shared/types'
 import { checkRate, clientIp, rateLimited } from '../../../_shared/rateLimit'
+import { resolveOwner } from '../_shared/owner'
 
 // 圣诞树：无需登录，POST /api/christmas/trees 创建一棵树并返回分享码
 const CODE_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789'
@@ -34,6 +35,9 @@ export const onRequestPost = async (context: {
   const body = await readBody(context.request)
   if (body instanceof Response) return body
 
+  // 已登录（主站账号或圣诞账号）时树归入账号，匿名树不归属
+  const owner = await resolveOwner(context.request, context.env)
+
   const db = getDb(context.env)
   for (let attempt = 0; attempt < 3; attempt++) {
     const code = newCode()
@@ -43,8 +47,10 @@ export const onRequestPost = async (context: {
     if (exists) continue
 
     const revealAt = nextRevealAt()
-    await db.prepare('INSERT INTO christmas_trees (id, code, reveal_at) VALUES (?, ?, ?)')
-      .bind(newId(), code, revealAt)
+    await db.prepare(
+      'INSERT INTO christmas_trees (id, code, reveal_at, account_id, user_id) VALUES (?, ?, ?, ?, ?)',
+    )
+      .bind(newId(), code, revealAt, owner?.type === 'xmas' ? owner.id : null, owner?.type === 'main' ? owner.id : null)
       .run()
 
     return json({ code, revealAt }, 201)
