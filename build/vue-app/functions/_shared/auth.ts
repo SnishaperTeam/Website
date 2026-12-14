@@ -38,7 +38,9 @@ export async function requireUser(request: Request, env: Env): Promise<AuthedReq
 
 export async function readBody(request: Request): Promise<Record<string, unknown> | Response> {
   try {
-    const data = await request.json()
+    const raw = await request.text()
+    if (!raw.trim()) return {}
+    const data = JSON.parse(raw)
     if (!data || typeof data !== 'object') return fail('请求格式错误', 400)
     return data as Record<string, unknown>
   } catch {
