@@ -123,6 +123,16 @@ const router = createRouter({
       component: () => import('../views/PrivacyView.vue'),
     },
     {
+      path: '/christmas',
+      name: 'christmas',
+      component: () => import('../views/ChristmasView.vue'),
+    },
+    {
+      path: '/christmas/:code',
+      name: 'christmas-tree',
+      component: () => import('../views/ChristmasTreeView.vue'),
+    },
+    {
       path: '/terms',
       name: 'terms',
       component: () => import('../views/TermsView.vue'),

@@ -1,0 +1,54 @@
+import { readBody } from '../../../_shared/auth'
+import { getDb } from '../../../_shared/db'
+import { fail, json, newId, type Env } from '../../../_shared/types'
+import { checkRate, clientIp, rateLimited } from '../../../_shared/rateLimit'
+
+// 圣诞树：无需登录，POST /api/christmas/trees 创建一棵树并返回分享码
+const CODE_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789'
+const CODE_LENGTH = 6
+
+// 平安夜 20:00（UTC+8）= 前一天 12:00 UTC；已过今年时刻则取明年
+function nextRevealAt(): string {
+  const now = Date.now()
+  const year = new Date(now + 8 * 3600_000).getUTCFullYear()
+  let reveal = Date.UTC(year, 11, 24, 12, 0, 0)
+  if (reveal <= now) reveal = Date.UTC(year + 1, 11, 24, 12, 0, 0)
+  return new Date(reveal).toISOString()
+}
+
+function newCode(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH))
+  let code = ''
+  for (const byte of bytes) code += CODE_CHARS[byte % CODE_CHARS.length]
+  return code
+}
+
+export const onRequestPost = async (context: {
+  request: Request
+  env: Env
+}) => {
+  if (!checkRate(`xmastree:${clientIp(context.request)}`, 5, 3600_000)) {
+    return rateLimited(3600)
+  }
+
+  const body = await readBody(context.request)
+  if (body instanceof Response) return body
+
+  const db = getDb(context.env)
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const code = newCode()
+    const exists = await db.prepare('SELECT 1 FROM christmas_trees WHERE code = ?')
+      .bind(code)
+      .first()
+    if (exists) continue
+
+    const revealAt = nextRevealAt()
+    await db.prepare('INSERT INTO christmas_trees (id, code, reveal_at) VALUES (?, ?, ?)')
+      .bind(newId(), code, revealAt)
+      .run()
+
+    return json({ code, revealAt }, 201)
+  }
+
+  return fail('创建失败，请重试', 500)
+}

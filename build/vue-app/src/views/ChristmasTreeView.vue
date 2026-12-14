@@ -1,0 +1,572 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { Icon } from '@iconify/vue'
+import { useRoute } from 'vue-router'
+import { apiRequest } from '@/composables/useSiteData'
+import {
+  CHRISTMAS_ITEMS,
+  CHRISTMAS_ITEM_COLORS,
+  formatRevealAt,
+  markTreeMine,
+  myTrees,
+  type ChristmasOrnament,
+  type ChristmasTreeData,
+} from '@/data/christmas'
+
+const route = useRoute()
+const code = computed(() => String(route.params.code || '').toLowerCase())
+
+const loading = ref(true)
+const notFound = ref(false)
+const tree = ref<ChristmasTreeData | null>(null)
+const isMine = ref(false)
+const justCreated = route.query.new === '1'
+const copied = ref(false)
+
+const now = ref(Date.now())
+let timer = 0
+
+const revealTime = computed(() => (tree.value ? new Date(tree.value.revealAt).getTime() : 0))
+const revealed = computed(() => !!tree.value && tree.value.revealed)
+const remaining = computed(() => {
+  const diff = revealTime.value - now.value
+  if (diff <= 0) return ''
+  const days = Math.floor(diff / 86400_000)
+  const hours = Math.floor((diff % 86400_000) / 3600_000)
+  const minutes = Math.floor((diff % 3600_000) / 60_000)
+  if (days > 0) return `${days} 天 ${hours} 小时`
+  if (hours > 0) return `${hours} 小时 ${minutes} 分钟`
+  return `${minutes} 分钟`
+})
+
+const hangForm = ref(false)
+const nickname = ref('')
+const message = ref('')
+const pickedItem = ref(CHRISTMAS_ITEMS[0])
+const submitting = ref(false)
+const formError = ref('')
+const hungOk = ref(false)
+
+async function load() {
+  loading.value = true
+  notFound.value = false
+  try {
+    tree.value = await apiRequest<ChristmasTreeData>(`/api/christmas/trees/${code.value}`)
+  } catch {
+    notFound.value = true
+  } finally {
+    loading.value = false
+  }
+}
+
+function hashCode(id: string): number {
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0
+  return h
+}
+
+function ornamentStyle(o: ChristmasOrnament) {
+  const h = hashCode(o.id)
+  const top = 20 + (h % 62)
+  const spread = (top - 20) / 62
+  const half = 8 + spread * 32
+  const off = ((h >> 8) % 200) / 100 - 1
+  return {
+    left: `${50 + off * half}%`,
+    top: `${top}%`,
+    color: CHRISTMAS_ITEM_COLORS[h % CHRISTMAS_ITEM_COLORS.length],
+    animationDelay: `${(h >> 4) % 20 / 10}s`,
+  }
+}
+
+function itemColor(o: ChristmasOrnament): string {
+  return CHRISTMAS_ITEM_COLORS[hashCode(o.id) % CHRISTMAS_ITEM_COLORS.length]
+}
+
+async function hangOrnament() {
+  if (submitting.value) return
+  if (!nickname.value.trim()) {
+    formError.value = '请填写昵称'
+    return
+  }
+  submitting.value = true
+  formError.value = ''
+  try {
+    const data = await apiRequest<{ id: string; item: string }>(
+      `/api/christmas/trees/${code.value}/ornaments`,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          nickname: nickname.value.trim(),
+          item: pickedItem.value,
+          message: message.value.trim(),
+        }),
+      },
+    )
+    if (tree.value) {
+      const ornament: ChristmasOrnament = { id: data.id, item: data.item }
+      if (tree.value.revealed) {
+        ornament.nickname = nickname.value.trim()
+        ornament.message = message.value.trim()
+      }
+      tree.value.ornaments.push(ornament)
+    }
+    nickname.value = ''
+    message.value = ''
+    hungOk.value = true
+    setTimeout(() => { hungOk.value = false }, 4000)
+  } catch (e) {
+    formError.value = e instanceof Error ? e.message : '挂礼物失败，请重试'
+  } finally {
+    submitting.value = false
+  }
+}
+
+async function copyShare() {
+  const link = `${location.origin}/christmas/${code.value}`
+  try {
+    await navigator.clipboard.writeText(link)
+    copied.value = true
+  } catch {
+    window.prompt('复制下面的链接分享给朋友：', link)
+    return
+  }
+  setTimeout(() => { copied.value = false }, 2500)
+}
+
+onMounted(async () => {
+  if (justCreated) markTreeMine(code.value)
+  isMine.value = myTrees().includes(code.value)
+  timer = window.setInterval(() => { now.value = Date.now() }, 30_000)
+  await load()
+})
+
+onBeforeUnmount(() => {
+  if (timer) window.clearInterval(timer)
+})
+</script>
+
+<template>
+  <div class="xmas-page">
+    <div class="xmas-snow" aria-hidden="true">
+      <span v-for="n in 18" :key="n" class="xmas-flake" :style="{ left: (n * 5.4) % 100 + '%', animationDelay: (n % 9) + 's', animationDuration: 7 + (n % 5) + 's' }">
+        <Icon icon="mdi:snowflake" width="14" />
+      </span>
+    </div>
+
+    <main class="xmas-main">
+      <div class="xmas-topbar">
+        <RouterLink to="/christmas" class="xmas-back">
+          <Icon icon="mdi:chevron-left" width="16" /> 种树 / 找树
+        </RouterLink>
+        <span v-if="isMine" class="xmas-badge"><Icon icon="mdi:pine-tree" width="14" /> 我的圣诞树</span>
+      </div>
+
+      <div v-if="justCreated" class="xmas-banner">
+        <Icon icon="mdi:party-popper" width="18" />
+        树种好啦！把链接分享给朋友，等他们挂上想说的话。
+      </div>
+
+      <template v-if="loading">
+        <p class="xmas-loading">正在去找这棵树…</p>
+      </template>
+
+      <template v-else-if="notFound || !tree">
+        <div class="xmas-card xmas-center">
+          <Icon icon="mdi:pine-tree" width="40" class="xmas-empty-icon" />
+          <p class="xmas-empty-title">没有找到这棵圣诞树</p>
+          <p class="xmas-hint">编码可能抄错了，去问朋友再要一次吧。</p>
+          <RouterLink to="/christmas" class="xmas-btn xmas-btn-green">回去看看</RouterLink>
+        </div>
+      </template>
+
+      <template v-else>
+        <section class="xmas-card xmas-tree-card">
+          <div class="xmas-code-row">
+            <span class="xmas-code-label">树编码</span>
+            <span class="xmas-code-value">{{ tree.code }}</span>
+            <button class="xmas-share" @click="copyShare">
+              <Icon :icon="copied ? 'mdi:check' : 'mdi:share-variant'" width="15" />
+              {{ copied ? '已复制' : '分享链接' }}
+            </button>
+          </div>
+
+          <div class="xmas-tree">
+            <Icon icon="mdi:star-four-points" width="34" class="xmas-star" />
+            <div class="xmas-tri xmas-tri-1"></div>
+            <div class="xmas-tri xmas-tri-2"></div>
+            <div class="xmas-tri xmas-tri-3"></div>
+            <div class="xmas-trunk"></div>
+            <span
+              v-for="o in tree.ornaments"
+              :key="o.id"
+              class="xmas-ornament"
+              :style="ornamentStyle(o)"
+              :title="revealed ? o.nickname : undefined"
+            >
+              <Icon :icon="o.item" width="20" />
+            </span>
+          </div>
+
+          <p class="xmas-count">
+            <Icon icon="mdi:gift-outline" width="16" />
+            已经挂了 {{ tree.ornaments.length }} 件礼物
+          </p>
+
+          <div v-if="!revealed" class="xmas-locked">
+            <Icon icon="mdi:lock-outline" width="18" />
+            <span>
+              平安夜 20:00 揭晓所有悄悄话（{{ formatRevealAt(tree.revealAt) }}）
+              <template v-if="remaining"> · 还有 {{ remaining }}</template>
+            </span>
+          </div>
+          <div v-else class="xmas-unlocked">
+            <Icon icon="mdi:lock-open-variant-outline" width="18" />
+            <span>平安夜到啦！下面的悄悄话可以看了。</span>
+          </div>
+        </section>
+
+        <section class="xmas-card">
+          <h2 class="xmas-card-title">
+            <Icon :icon="hangForm ? 'mdi:close-circle-outline' : 'mdi:gift'" width="20" />
+            {{ hangForm ? '收起来' : '挂一件礼物' }}
+          </h2>
+          <template v-if="hangForm">
+            <p class="xmas-hint">留言会在平安夜 20:00 和其他礼物一起揭晓，现在谁都看不到哦。</p>
+            <label class="xmas-label">昵称 <em>*</em></label>
+            <input v-model="nickname" class="xmas-input" maxlength="30" placeholder="怎么称呼你？">
+            <label class="xmas-label">挑一件礼物挂上去</label>
+            <div class="xmas-picker">
+              <button
+                v-for="item in CHRISTMAS_ITEMS"
+                :key="item"
+                type="button"
+                class="xmas-pick"
+                :class="{ 'xmas-pick-on': pickedItem === item }"
+                @click="pickedItem = item"
+              >
+                <Icon :icon="item" width="22" />
+              </button>
+            </div>
+            <label class="xmas-label">想说的话（可以不填）</label>
+            <textarea v-model="message" class="xmas-input xmas-textarea" maxlength="200" rows="3" placeholder="写给树的主人…"></textarea>
+            <p v-if="formError" class="xmas-error">{{ formError }}</p>
+            <button class="xmas-btn xmas-btn-primary" :disabled="submitting" @click="hangOrnament">
+              <Icon icon="mdi:gift" width="18" />
+              {{ submitting ? '正在挂…' : '挂上去' }}
+            </button>
+          </template>
+          <p v-else class="xmas-hint" style="margin:0">
+            也想送一句祝福？点标题挂一件小礼物。
+          </p>
+          <p v-if="hungOk" class="xmas-ok"><Icon icon="mdi:check-circle" width="16" /> 挂好啦，平安夜见！</p>
+        </section>
+
+        <section v-if="revealed && tree.ornaments.length" class="xmas-card">
+          <h2 class="xmas-card-title"><Icon icon="mdi:message-heart-outline" width="20" /> 挂在树上的悄悄话</h2>
+          <ul class="xmas-wall">
+            <li v-for="o in tree.ornaments" :key="o.id" class="xmas-wall-item">
+              <span class="xmas-wall-icon" :style="{ color: itemColor(o) }">
+                <Icon :icon="o.item" width="20" />
+              </span>
+              <div>
+                <p class="xmas-wall-nick">{{ o.nickname }}</p>
+                <p class="xmas-wall-msg">{{ o.message || '（什么也没说，只是悄悄挂了件礼物）' }}</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section v-else-if="tree.ornaments.length" class="xmas-card">
+          <h2 class="xmas-card-title"><Icon icon="mdi:eye-off-outline" width="20" /> 谁挂了什么？</h2>
+          <p class="xmas-hint" style="margin:0">
+            树上已经有 {{ tree.ornaments.length }} 件礼物了，但昵称和留言都要等平安夜 20:00 才揭晓。
+          </p>
+        </section>
+      </template>
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.xmas-page {
+  min-height: calc(100vh - 52px);
+  background: linear-gradient(180deg, #fff8ec 0%, #fdeede 55%, #f7e0cd 100%);
+  color: #5b4636;
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  position: relative;
+  overflow: hidden;
+  padding: 32px 16px 64px;
+}
+.xmas-snow { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.xmas-flake {
+  position: absolute;
+  top: -24px;
+  color: rgba(255, 255, 255, 0.9);
+  animation: xmas-fall linear infinite;
+}
+@keyframes xmas-fall {
+  0% { transform: translateY(0); opacity: 0.9; }
+  100% { transform: translateY(70vh); opacity: 0.2; }
+}
+.xmas-main { max-width: 560px; margin: 0 auto; position: relative; z-index: 1; }
+.xmas-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.xmas-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #8a6f58;
+  text-decoration: none;
+  font-size: 14px;
+}
+.xmas-back:hover { color: #5b4636; }
+.xmas-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #3e7d5a;
+  color: #fff;
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+.xmas-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff3d6;
+  border: 1px solid #ecd9a8;
+  color: #8a6420;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.xmas-card {
+  background: #fffdf8;
+  border: 1px solid #f0e0c8;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(140, 90, 40, 0.12);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.xmas-center { text-align: center; padding: 40px 24px; }
+.xmas-empty-icon { color: #cfd8cf; }
+.xmas-empty-title { font-size: 17px; color: #5b4636; margin: 12px 0 4px; }
+.xmas-loading { text-align: center; color: #a58a6f; padding: 60px 0; }
+.xmas-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  margin: 0 0 10px;
+  color: #3e7d5a;
+  cursor: pointer;
+}
+.xmas-hint { font-size: 13px; color: #a58a6f; margin: 0 0 14px; line-height: 1.8; }
+.xmas-code-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.xmas-code-label { font-size: 13px; color: #a58a6f; }
+.xmas-code-value {
+  font-size: 18px;
+  letter-spacing: 0.25em;
+  color: #b0433b;
+  font-weight: 600;
+  text-transform: lowercase;
+}
+.xmas-share {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #e8d5bd;
+  background: #f6ead6;
+  color: #7c5a3a;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.xmas-share:hover { background: #f0dfc2; }
+.xmas-tree {
+  width: 260px;
+  height: 280px;
+  margin: 0 auto;
+  position: relative;
+  filter: drop-shadow(0 10px 20px rgba(62, 125, 90, 0.3));
+}
+.xmas-star {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #d4a24e;
+  z-index: 3;
+  animation: xmas-glow 2.4s ease-in-out infinite;
+}
+@keyframes xmas-glow {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(212, 162, 78, 0.6)); }
+  50% { filter: drop-shadow(0 0 10px rgba(212, 162, 78, 0.95)); }
+}
+.xmas-tri {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-color: transparent;
+}
+.xmas-tri-1 { top: 26px; border-width: 0 66px 76px 66px; border-bottom-color: #3e7d5a; }
+.xmas-tri-2 { top: 88px; border-width: 0 90px 86px 90px; border-bottom-color: #2f6647; }
+.xmas-tri-3 { top: 158px; border-width: 0 118px 92px 118px; border-bottom-color: #27563c; }
+.xmas-trunk {
+  position: absolute;
+  top: 250px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 28px;
+  background: #8d5a3b;
+  border-radius: 0 0 6px 6px;
+}
+.xmas-ornament {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  animation: xmas-hang 3s ease-in-out infinite;
+  filter: drop-shadow(0 2px 4px rgba(90, 60, 30, 0.3));
+}
+@keyframes xmas-hang {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-4deg); }
+  50% { transform: translate(-50%, -50%) rotate(4deg); }
+}
+.xmas-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #7c5a3a;
+  font-size: 14px;
+  margin: 20px 0 14px;
+}
+.xmas-locked, .xmas-unlocked {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.xmas-locked { background: #f6ead6; color: #8a6f58; }
+.xmas-unlocked { background: #e8f2e4; color: #3e7d5a; }
+.xmas-label {
+  display: block;
+  font-size: 13px;
+  color: #7c5a3a;
+  margin: 14px 0 6px;
+}
+.xmas-label em { color: #c94f43; font-style: normal; }
+.xmas-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e8d5bd;
+  border-radius: 12px;
+  padding: 11px 16px;
+  font-size: 15px;
+  background: #fffbf2;
+  color: #5b4636;
+  outline: none;
+  font-family: inherit;
+}
+.xmas-input:focus { border-color: #d4a24e; }
+.xmas-textarea { resize: vertical; }
+.xmas-picker { display: flex; flex-wrap: wrap; gap: 10px; }
+.xmas-pick {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: 2px solid #f0e0c8;
+  background: #fffbf2;
+  color: #8a6f58;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+.xmas-pick:hover { border-color: #d4a24e; }
+.xmas-pick-on {
+  border-color: #c94f43;
+  background: #fdeee9;
+  color: #c94f43;
+  transform: translateY(-2px);
+}
+.xmas-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 26px;
+  font-size: 15px;
+  color: #fff;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: transform 0.15s ease;
+  text-decoration: none;
+  font-family: inherit;
+}
+.xmas-btn:hover { transform: translateY(-2px); }
+.xmas-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.xmas-btn-primary {
+  background: linear-gradient(135deg, #c94f43, #b0433b);
+  box-shadow: 0 6px 16px rgba(201, 79, 67, 0.35);
+}
+.xmas-btn-green {
+  background: linear-gradient(135deg, #3e7d5a, #2f6647);
+  box-shadow: 0 6px 16px rgba(62, 125, 90, 0.3);
+  margin-top: 14px;
+}
+.xmas-error { color: #c94f43; font-size: 13px; margin: 10px 0 0; }
+.xmas-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #3e7d5a;
+  font-size: 14px;
+  margin: 12px 0 0;
+}
+.xmas-wall { list-style: none; margin: 0; padding: 0; }
+.xmas-wall-item {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px dashed #f0e0c8;
+}
+.xmas-wall-item:last-child { border-bottom: none; }
+.xmas-wall-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #f6ead6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.xmas-wall-nick { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: #5b4636; }
+.xmas-wall-msg { margin: 0; font-size: 14px; color: #8a6f58; line-height: 1.7; }
+</style>
