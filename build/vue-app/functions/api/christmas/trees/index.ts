@@ -18,9 +18,16 @@ function nextRevealAt(): string {
 }
 
 function newCode(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH))
   let code = ''
-  for (const byte of bytes) code += CODE_CHARS[byte % CODE_CHARS.length]
+  while (code.length < CODE_LENGTH) {
+    const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH))
+    for (const byte of bytes) {
+      // 拒绝采样：31 * 8 = 248，剔除高位字节保证取模后均匀
+      if (byte >= 248) continue
+      code += CODE_CHARS[byte % CODE_CHARS.length]
+      if (code.length === CODE_LENGTH) break
+    }
+  }
   return code
 }
 
