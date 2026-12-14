@@ -1,6 +1,6 @@
 {
-  "version": 16,
-  "updated_at": "2026-12-09T15:35:06.856Z",
+  "version": 17,
+  "updated_at": "2026-12-14T15:01:41.780Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,6 +13,20 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
+    },
+    {
+      "id": "release-v1.31.0-alpha.8",
+      "title": "SniShaper v1.31.0-alpha.8 发布",
+      "title_en": "SniShaper v1.31.0-alpha.8 released",
+      "title_ru": "Выпущен SniShaper v1.31.0-alpha.8",
+      "body": "SniShaper 的新版本发布了，带来了全局下载 dock、启动更新检查和模态免费证书引导等新功能。用户现在可以指定 IP 池订阅中的首选域名，提供了更多的配置灵活性。应用程序也迁移到了 HeroUI v3，更新了应用程序外壳、核心页面、DNS、路由、连接、进化和关于部分。\n\n完整更新日志与下载资产见本次发版页面：https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.8",
+      "body_en": "A new version of SniShaper has been released, introducing features such as a global download dock, startup update check, and modal-free certificate onboarding. Users can now specify preferred domains in IP pool subscriptions, providing more flexibility in their configurations. The application has been migrated to HeroUI v3, which includes updates to the app shell, core pages, DNS, routing, connections, evolution, and about sections.\n\nFull release notes and downloadable assets: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.8",
+      "body_ru": "Выпущена новая версия SniShaper, в которой представлены такие функции, как глобальный док загрузки, проверка обновлений при запуске и модальное бесплатное сертификационное руководство. Пользователи теперь могут указывать предпочитаемые домены в подписках на пулы IP, что обеспечивает большую гибкость в настройках. Приложение было перенесено на HeroUI v3, который включает обновления оболочки приложения, основных страниц, DNS, маршрутизации, подключений, эволюции и разделов о программе.\n\nПолные примечания и файлы выпуска: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.8",
+      "level": "info",
+      "published_at": "2026-12-14T15:01:39Z",
+      "link": "https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.8",
+      "link_text": "查看本次发版说明",
+      "pinned": false
     },
     {
       "id": "release-v1.31.0-alpha.7",
