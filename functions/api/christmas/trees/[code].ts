@@ -1,6 +1,6 @@
 import { getDb } from '../../../_shared/db'
 import { fail, json, type Env } from '../../../_shared/types'
-import { resolveOwner } from '../../_shared/owner'
+import { resolveOwner } from '../../../_shared/owner'
 
 interface OrnamentRow {
   id: string
@@ -10,9 +10,8 @@ interface OrnamentRow {
   created_at: string
 }
 
-// GET /api/christmas/trees/:code → 树 + 挂件
-// 平安夜 20:00（UTC+8）前：只返回挂件种类（昵称和留言保密）
-export const onRequestGet = async (context: {
+// GET /api/christmas/trees/:code �?�?+ 挂件
+// 平安�?20:00（UTC+8）前：只返回挂件种类（昵称和留言保密�?export const onRequestGet = async (context: {
   request: Request
   env: Env
   params: { code: string }
