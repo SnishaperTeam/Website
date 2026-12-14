@@ -22,6 +22,7 @@ const tree = ref<ChristmasTreeData | null>(null)
 const isMine = ref(false)
 const justCreated = route.query.new === '1'
 const copied = ref(false)
+const removing = ref('')
 
 const now = ref(Date.now())
 let timer = 0
@@ -52,10 +53,28 @@ async function load() {
   notFound.value = false
   try {
     tree.value = await apiRequest<ChristmasTreeData>(`/api/christmas/trees/${code.value}`)
+    isMine.value = tree.value.mine || myTrees().includes(code.value)
   } catch {
     notFound.value = true
   } finally {
     loading.value = false
+  }
+}
+
+// 树的主人撤下礼物
+async function removeOrnament(id: string) {
+  if (removing.value) return
+  if (!window.confirm('把这枚礼物从树上撤下来？')) return
+  removing.value = id
+  try {
+    await apiRequest(`/api/christmas/ornaments/${id}`, { method: 'DELETE' })
+    if (tree.value) {
+      tree.value.ornaments = tree.value.ornaments.filter((o) => o.id !== id)
+    }
+  } catch (e) {
+    window.alert(e instanceof Error ? e.message : '撤下失败，请重试')
+  } finally {
+    removing.value = ''
   }
 }
 
@@ -205,6 +224,15 @@ onBeforeUnmount(() => {
               :title="revealed ? o.nickname : undefined"
             >
               <Icon :icon="o.item" width="20" />
+              <button
+                v-if="isMine"
+                class="xmas-ornament-del"
+                :disabled="removing === o.id"
+                title="撤下礼物"
+                @click.stop="removeOrnament(o.id)"
+              >
+                <Icon icon="mdi:close" width="10" />
+              </button>
             </span>
           </div>
 
@@ -273,6 +301,15 @@ onBeforeUnmount(() => {
                 <p class="xmas-wall-nick">{{ o.nickname }}</p>
                 <p class="xmas-wall-msg">{{ o.message || '（什么也没说，只是悄悄挂了件礼物）' }}</p>
               </div>
+              <button
+                v-if="isMine"
+                class="xmas-wall-del"
+                :disabled="removing === o.id"
+                title="撤下礼物"
+                @click="removeOrnament(o.id)"
+              >
+                <Icon icon="mdi:delete-outline" width="15" />
+              </button>
             </li>
           </ul>
         </section>
@@ -447,6 +484,25 @@ onBeforeUnmount(() => {
   animation: xmas-hang 3s ease-in-out infinite;
   filter: drop-shadow(0 2px 4px rgba(90, 60, 30, 0.3));
 }
+.xmas-ornament-del {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: none;
+  background: #c94f43;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-family: inherit;
+}
+.xmas-ornament-del:hover { background: #a83a30; }
+.xmas-ornament-del:disabled { opacity: 0.5; cursor: not-allowed; }
 @keyframes xmas-hang {
   0%, 100% { transform: translate(-50%, -50%) rotate(-4deg); }
   50% { transform: translate(-50%, -50%) rotate(4deg); }
@@ -556,6 +612,19 @@ onBeforeUnmount(() => {
   padding: 14px 0;
   border-bottom: 1px dashed #f0e0c8;
 }
+.xmas-wall-del {
+  margin-left: auto;
+  align-self: flex-start;
+  border: none;
+  background: none;
+  color: #c9b394;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 8px;
+  font-family: inherit;
+}
+.xmas-wall-del:hover { color: #c94f43; background: #fdeee9; }
+.xmas-wall-del:disabled { opacity: 0.5; cursor: not-allowed; }
 .xmas-wall-item:last-child { border-bottom: none; }
 .xmas-wall-icon {
   flex-shrink: 0;

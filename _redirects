@@ -7,3 +7,5 @@
 /project /index.html 200
 /auth /index.html 200
 /reset-password /index.html 200
+/christmas /index.html 200
+/christmas/* /index.html 200

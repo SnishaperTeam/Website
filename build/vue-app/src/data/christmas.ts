@@ -24,6 +24,7 @@ export interface ChristmasTreeData {
   code: string
   revealAt: string
   revealed: boolean
+  mine: boolean
   ornaments: ChristmasOrnament[]
 }
 
