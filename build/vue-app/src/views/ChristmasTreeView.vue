@@ -255,7 +255,7 @@ onBeforeUnmount(() => {
         </section>
 
         <section class="xmas-card">
-          <h2 class="xmas-card-title">
+          <h2 class="xmas-card-title" style="cursor:pointer;" @click="hangForm = !hangForm">
             <Icon :icon="hangForm ? 'mdi:close-circle-outline' : 'mdi:gift'" width="20" />
             {{ hangForm ? '收起来' : '挂一件礼物' }}
           </h2>
@@ -284,8 +284,8 @@ onBeforeUnmount(() => {
               {{ submitting ? '正在挂…' : '挂上去' }}
             </button>
           </template>
-          <p v-else class="xmas-hint" style="margin:0">
-            也想送一句祝福？点标题挂一件小礼物。
+          <p v-else class="xmas-hint" style="margin:0; cursor:pointer; text-decoration:underline;" @click="hangForm = true">
+            也想送一句祝福？点这里挂一件小礼物。
           </p>
           <p v-if="hungOk" class="xmas-ok"><Icon icon="mdi:check-circle" width="16" /> 挂好啦，平安夜见！</p>
         </section>
