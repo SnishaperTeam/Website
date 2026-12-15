@@ -25,30 +25,31 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Wait for all checks to complete
+      - name: Wait for build-and-test to pass
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sha="${{ github.event.pull_request.head.sha }}"
-          deadline=$((SECONDS + 3600))
+          # 只等待 build-and-test 这个真正的门禁；其余 check（含本工作流自身）
+          # 会在等待期间保持 pending，不能纳入判断，否则自己等自己必然超时
+          deadline=$((SECONDS + 1200))
           while [ $SECONDS -lt $deadline ]; do
-            data=$(gh api "repos/${{ github.repository }}/commits/$sha/check-runs" \
-              --jq '[.check_runs[] | {status: .status, conclusion: .conclusion}]' 2>/dev/null || echo '[]')
-            total=$(echo "$data" | jq 'length')
-            pending=$(echo "$data" | jq '[.[] | select(.status != "COMPLETED")] | length')
-            failing=$(echo "$data" | jq '[.[] | select(.status == "COMPLETED" and .conclusion != "SUCCESS" and .conclusion != "NEUTRAL" and .conclusion != "SKIPPED")] | length')
-            echo "check-runs: total=$total pending=$pending failing=$failing"
-            if [ "$total" -gt 0 ] && [ "$pending" -eq 0 ]; then
-              if [ "$failing" -gt 0 ]; then
-                echo "::error::$failing check(s) failed"
+            run=$(gh api "repos/${{ github.repository }}/commits/$sha/check-runs" \
+              --jq '[.check_runs[] | select(.name == "build-and-test")][0]' 2>/dev/null || echo '{}')
+            status=$(echo "$run" | jq -r '.status // ""')
+            conclusion=$(echo "$run" | jq -r '.conclusion // ""')
+            echo "build-and-test: status=$status conclusion=$conclusion"
+            if [ "$status" = "COMPLETED" ]; then
+              if [ "$conclusion" != "SUCCESS" ]; then
+                echo "::error::build-and-test finished with $conclusion"
                 exit 1
               fi
-              echo "All checks passed"
+              echo "build-and-test passed"
               exit 0
             fi
-            sleep 60
+            sleep 30
           done
-          echo "::error::Timed out waiting for checks"
+          echo "::error::Timed out waiting for build-and-test"
           exit 1
 
       - name: Merge squash

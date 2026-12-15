@@ -10,10 +10,63 @@ export interface AuthUser {
 }
 
 const TOKEN_KEY = 'auth_token'
+const KEY_KEY = 'auth_cipher_key'
+const CIPHER_PREFIX = 'v1:'
 
 const user = ref<AuthUser | null>(null)
 const loading = ref(true)
 let sessionToken = ''
+
+function toBase64(bytes: Uint8Array): string {
+  let binary = ''
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary)
+}
+
+function fromBase64(value: string): Uint8Array<ArrayBuffer> {
+  const binary = atob(value)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return bytes
+}
+
+// 密钥与密文都放 localStorage：重开浏览器仍可解密（登录持久化）
+async function cipherKey(): Promise<CryptoKey> {
+  const stored = localStorage.getItem(KEY_KEY)
+  if (stored) {
+    return crypto.subtle.importKey('jwk', JSON.parse(stored), { name: 'AES-GCM' }, false, [
+      'encrypt',
+      'decrypt',
+    ])
+  }
+  const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, [
+    'encrypt',
+    'decrypt',
+  ])
+  localStorage.setItem(KEY_KEY, JSON.stringify(await crypto.subtle.exportKey('jwk', key)))
+  return key
+}
+
+async function encryptToken(token: string): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const cipher = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    await cipherKey(),
+    new TextEncoder().encode(token),
+  )
+  return `${CIPHER_PREFIX}${toBase64(iv)}.${toBase64(new Uint8Array(cipher))}`
+}
+
+async function decryptToken(stored: string): Promise<string> {
+  if (!stored.startsWith(CIPHER_PREFIX)) return ''
+  const [iv, cipher] = stored.slice(CIPHER_PREFIX.length).split('.')
+  const plain = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: fromBase64(iv) },
+    await cipherKey(),
+    fromBase64(cipher),
+  )
+  return new TextDecoder().decode(plain)
+}
 
 export function getToken(): string {
   return sessionToken
@@ -26,7 +79,9 @@ function setToken(token: string) {
       localStorage.removeItem(TOKEN_KEY)
       return
     }
-    localStorage.setItem(TOKEN_KEY, token)
+    void encryptToken(token)
+      .then((encrypted) => localStorage.setItem(TOKEN_KEY, encrypted))
+      .catch(() => localStorage.removeItem(TOKEN_KEY))
   } catch {
     localStorage.removeItem(TOKEN_KEY)
   }
@@ -47,7 +102,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 async function initAuth() {
   loading.value = true
   try {
-    sessionToken = localStorage.getItem(TOKEN_KEY) || ''
+    sessionToken = await decryptToken(localStorage.getItem(TOKEN_KEY) || '')
   } catch {
     sessionToken = ''
   }
