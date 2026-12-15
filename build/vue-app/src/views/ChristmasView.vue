@@ -194,14 +194,14 @@ onMounted(() => {
   <div class="xmas-page">
     <div class="xmas-snow" aria-hidden="true">
       <span v-for="n in 18" :key="n" class="xmas-flake" :style="{ left: (n * 5.4) % 100 + '%', animationDelay: (n % 9) + 's', animationDuration: 7 + (n % 5) + 's' }">
-        <Icon icon="mdi:snowflake" width="14" />
+        <Icon icon="mingcute:snowflake-fill" width="14" />
       </span>
     </div>
 
     <main class="xmas-main">
       <header class="xmas-hero">
         <div class="xmas-hero-tree">
-          <Icon icon="mdi:star-four-points" width="34" class="xmas-star" />
+          <Icon icon="mingcute:star-topper-fill" width="34" class="xmas-star" />
           <div class="xmas-tri xmas-tri-1"></div>
           <div class="xmas-tri xmas-tri-2"></div>
           <div class="xmas-tri xmas-tri-3"></div>
@@ -215,7 +215,7 @@ onMounted(() => {
       </header>
 
       <section class="xmas-card">
-        <h2 class="xmas-card-title"><Icon icon="mdi:account-circle" width="20" /> 圣诞账号</h2>
+        <h2 class="xmas-card-title"><Icon icon="mingcute:user-2-line" width="20" /> 圣诞账号</h2>
         <template v-if="user">
           <p class="xmas-hint" style="margin:0">
             已登录主站（{{ user.nickname }}），新种的树会自动存进你的账号，个人主页也能看到。
@@ -226,7 +226,7 @@ onMounted(() => {
             当前圣诞账号：<b>{{ account.nickname }}</b>，种下的树会保存在账号里。
           </p>
           <button class="xmas-btn xmas-btn-plain" @click="logoutXmas">
-            <Icon icon="mdi:logout" width="16" /> 退出圣诞账号
+            <Icon icon="mingcute:exit-line" width="16" /> 退出圣诞账号
           </button>
         </template>
         <template v-else>
@@ -242,7 +242,7 @@ onMounted(() => {
           >
           <div class="xmas-row">
             <button class="xmas-btn xmas-btn-primary" :disabled="accBusy" @click="submitAccount">
-              <Icon :icon="authMode === 'register' ? 'mdi:sprout' : 'mdi:login'" width="16" />
+              <Icon :icon="authMode === 'register' ? 'mingcute:leaf-fill' : 'mingcute:arrow-right-line'" width="16" />
               {{ accBusy ? '请稍候…' : authMode === 'register' ? '注册并登录' : '登录' }}
             </button>
             <button type="button" class="xmas-linklike" @click="authMode = authMode === 'register' ? 'login' : 'register'">
@@ -254,12 +254,12 @@ onMounted(() => {
       </section>
 
       <section class="xmas-card">
-        <h2 class="xmas-card-title"><Icon icon="mdi:pine-tree" width="20" /> 种一棵新树</h2>
+        <h2 class="xmas-card-title"><Icon icon="mingcute:tree-fill" width="20" /> 种一棵新树</h2>
         <template v-if="user || account">
           <p class="xmas-hint">种下的树会存进你当前登录的账号。可以起个名字（可不填）。</p>
           <input v-model="treeNameInput" class="xmas-input xmas-stack" maxlength="30" placeholder="树名称，如「小镇圣诞树」">
           <button class="xmas-btn xmas-btn-primary" :disabled="creating" @click="createTree">
-            <Icon icon="mdi:gift" width="18" />
+            <Icon icon="mingcute:gift-fill" width="18" />
             {{ creating ? '正在种树…' : '创建我的圣诞树' }}
           </button>
           <p v-if="createError" class="xmas-error">{{ createError }}</p>
@@ -273,7 +273,7 @@ onMounted(() => {
       </section>
 
       <section class="xmas-card">
-        <h2 class="xmas-card-title"><Icon icon="mdi:door-open" width="20" /> 去看一棵树</h2>
+        <h2 class="xmas-card-title"><Icon icon="mingcute:eye-line" width="20" /> 去看一棵树</h2>
         <p class="xmas-hint">输入朋友分享给你的 6 位树编码。</p>
         <div class="xmas-row">
           <input
@@ -284,18 +284,18 @@ onMounted(() => {
             @keyup.enter="goTree"
           >
           <button class="xmas-btn xmas-btn-green" @click="goTree">
-            <Icon icon="mdi:pine-tree" width="16" /> 进入
+            <Icon icon="mingcute:tree-fill" width="16" /> 进入
           </button>
         </div>
         <p v-if="codeError" class="xmas-error">{{ codeError }}</p>
       </section>
 
       <section v-if="treeEntries.length" class="xmas-card">
-        <h2 class="xmas-card-title"><Icon icon="mdi:bookmark-outline" width="20" /> 我的圣诞树</h2>
+        <h2 class="xmas-card-title"><Icon icon="mingcute:bookmark-line" width="20" /> 我的圣诞树</h2>
         <ul class="xmas-mine">
           <li v-for="entry in treeEntries" :key="entry.code">
             <RouterLink :to="`/christmas/${entry.code}`" class="xmas-mine-link">
-              <Icon icon="mdi:pine-tree" width="16" /> {{ entry.name || entry.code }}
+              <Icon icon="mingcute:tree-fill" width="16" /> {{ entry.name || entry.code }}
             </RouterLink>
             <span v-if="entry.localOnly" class="xmas-local-tag">仅本机</span>
           </li>
@@ -303,13 +303,13 @@ onMounted(() => {
       </section>
 
       <section v-if="allTrees.length" class="xmas-card">
-        <h2 class="xmas-card-title"><Icon icon="mdi:forest" width="20" /> 所有圣诞树</h2>
+        <h2 class="xmas-card-title"><Icon icon="mingcute:tree-2-fill" width="20" /> 所有圣诞树</h2>
         <input v-model="listSearch" class="xmas-input xmas-stack" maxlength="30" placeholder="搜索名称 / 编码 / 创建者">
         <ul class="xmas-all">
           <li v-for="t in filteredTrees" :key="t.code">
             <RouterLink :to="`/christmas/${t.code}`" class="xmas-all-link">
               <span class="xmas-all-code">
-                <Icon icon="mdi:pine-tree" width="15" />
+                <Icon icon="mingcute:tree-fill" width="15" />
                 {{ t.name || t.code }}
               </span>
               <span class="xmas-all-meta">

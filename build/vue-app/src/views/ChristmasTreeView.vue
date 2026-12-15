@@ -53,14 +53,14 @@ const hungOk = ref(false)
 
 // 点击礼物展开详情
 const ITEM_LABELS: Record<string, string> = {
-  'mdi:star-four-points': '星星',
-  'mdi:bell': '铃铛',
-  'mdi:candy': '糖果',
-  'mdi:gift': '礼物盒',
-  'mdi:sock': '圣诞袜',
-  'mdi:snowflake': '雪花',
-  'mdi:lightbulb-on': '彩灯',
-  'mdi:heart': '爱心',
+  'mingcute:star-topper-fill': '星星',
+  'mingcute:bell-ringing-fill': '铃铛',
+  'mingcute:candy-fill': '糖果',
+  'mingcute:gift-fill': '礼物盒',
+  'mingcute:sock-fill': '圣诞袜',
+  'mingcute:snowflake-fill': '雪花',
+  'mingcute:light-snow-fill': '彩灯',
+  'mingcute:heart-fill': '爱心',
 }
 const selected = ref<ChristmasOrnament | null>(null)
 
@@ -251,20 +251,20 @@ onBeforeUnmount(() => {
   <div class="xmas-page">
     <div class="xmas-snow" aria-hidden="true">
       <span v-for="n in 18" :key="n" class="xmas-flake" :style="{ left: (n * 5.4) % 100 + '%', animationDelay: (n % 9) + 's', animationDuration: 7 + (n % 5) + 's' }">
-        <Icon icon="mdi:snowflake" width="14" />
+        <Icon icon="mingcute:snowflake-fill" width="14" />
       </span>
     </div>
 
     <main class="xmas-main">
       <div class="xmas-topbar">
         <RouterLink to="/christmas" class="xmas-back">
-          <Icon icon="mdi:chevron-left" width="16" /> 种树 / 找树
+          <Icon icon="mingcute:arrow-left-line" width="16" /> 种树 / 找树
         </RouterLink>
-        <span v-if="isMine" class="xmas-badge"><Icon icon="mdi:pine-tree" width="14" /> 我的圣诞树</span>
+        <span v-if="isMine" class="xmas-badge"><Icon icon="mingcute:tree-fill" width="14" /> 我的圣诞树</span>
       </div>
 
       <div v-if="justCreated" class="xmas-banner">
-        <Icon icon="mdi:party-popper" width="18" />
+        <Icon icon="mingcute:celebrate-fill" width="18" />
         树种好啦！把链接分享给朋友，等他们挂上想说的话。
       </div>
 
@@ -274,7 +274,7 @@ onBeforeUnmount(() => {
 
       <template v-else-if="notFound || !tree">
         <div class="xmas-card xmas-center">
-          <Icon icon="mdi:pine-tree" width="40" class="xmas-empty-icon" />
+          <Icon icon="mingcute:tree-fill" width="40" class="xmas-empty-icon" />
           <p class="xmas-empty-title">没有找到这棵圣诞树</p>
           <p class="xmas-hint">编码可能抄错了，去问朋友再要一次吧。</p>
           <RouterLink to="/christmas" class="xmas-btn xmas-btn-green">回去看看</RouterLink>
@@ -292,27 +292,27 @@ onBeforeUnmount(() => {
               title="重命名"
               @click="renameTree"
             >
-              <Icon icon="mdi:pencil-outline" width="14" />
+              <Icon icon="mingcute:edit-2-line" width="14" />
               {{ tree.name || '起名字' }}
             </button>
             <button class="xmas-share" @click="copyShare">
-              <Icon :icon="copied ? 'mdi:check' : 'mdi:share-variant'" width="15" />
+              <Icon :icon="copied ? 'mingcute:check-fill' : 'mingcute:share-forward-line'" width="15" />
               {{ copied ? '已复制' : '分享链接' }}
             </button>
           </div>
           <p v-if="tree.name" class="xmas-tree-name">
-            <Icon icon="mdi:label-outline" width="15" /> {{ tree.name }}
+            <Icon icon="mingcute:tag-line" width="15" /> {{ tree.name }}
           </p>
           <button
             v-if="(tree.mine || tree.isAdmin) && !deletingTree"
             class="xmas-tree-delete"
             @click="deleteTree"
           >
-            <Icon icon="mdi:delete-forever-outline" width="15" /> 删除这棵树
+            <Icon icon="mingcute:delete-2-fill" width="15" /> 删除这棵树
           </button>
 
           <div class="xmas-tree">
-            <Icon icon="mdi:star-four-points" width="34" class="xmas-star" />
+            <Icon icon="mingcute:star-topper-fill" width="34" class="xmas-star" />
             <div class="xmas-tri xmas-tri-1"></div>
             <div class="xmas-tri xmas-tri-2"></div>
             <div class="xmas-tri xmas-tri-3"></div>
@@ -334,7 +334,7 @@ onBeforeUnmount(() => {
                 title="撤下礼物"
                 @click.stop="removeOrnament(o.id)"
               >
-                <Icon icon="mdi:close" width="10" />
+                <Icon icon="mingcute:close-fill" width="10" />
               </button>
             </span>
           </div>
@@ -353,36 +353,36 @@ onBeforeUnmount(() => {
                 “{{ selected.message || '什么也没说，只是悄悄挂了件礼物' }}”
               </p>
               <p v-else class="xmas-detail-locked">
-                <Icon icon="mdi:lock-outline" width="14" />
+                <Icon icon="mingcute:lock-line" width="14" />
                 想说的话平安夜 20:00 揭晓
               </p>
             </div>
             <button class="xmas-detail-close" title="收起" @click="selected = null">
-              <Icon icon="mdi:close" width="14" />
+              <Icon icon="mingcute:close-fill" width="14" />
             </button>
           </div>
 
           <p class="xmas-count">
-            <Icon icon="mdi:gift-outline" width="16" />
+            <Icon icon="mingcute:gift-line" width="16" />
             已经挂了 {{ tree.ornaments.length }} 件礼物
           </p>
 
           <div v-if="!revealed" class="xmas-locked">
-            <Icon icon="mdi:lock-outline" width="18" />
+            <Icon icon="mingcute:lock-line" width="18" />
             <span>
               平安夜 20:00 揭晓所有悄悄话（{{ formatRevealAt(tree.revealAt) }}）
               <template v-if="remaining"> · 还有 {{ remaining }}</template>
             </span>
           </div>
           <div v-else class="xmas-unlocked">
-            <Icon icon="mdi:lock-open-variant-outline" width="18" />
+            <Icon icon="mingcute:lock-open-line" width="18" />
             <span>平安夜到啦！下面的悄悄话可以看了。</span>
           </div>
         </section>
 
         <section class="xmas-card">
           <h2 class="xmas-card-title" style="cursor:pointer;" @click="hangForm = !hangForm">
-            <Icon :icon="hangForm ? 'mdi:close-circle-outline' : 'mdi:gift'" width="20" />
+            <Icon :icon="hangForm ? 'mingcute:close-circle-line' : 'mingcute:gift-fill'" width="20" />
             {{ hangForm ? '收起来' : '挂一件礼物' }}
           </h2>
           <template v-if="hangForm">
@@ -406,18 +406,18 @@ onBeforeUnmount(() => {
             <textarea v-model="message" class="xmas-input xmas-textarea" maxlength="200" rows="3" placeholder="写给树的主人…"></textarea>
             <p v-if="formError" class="xmas-error">{{ formError }}</p>
             <button class="xmas-btn xmas-btn-primary" :disabled="submitting" @click="hangOrnament">
-              <Icon icon="mdi:gift" width="18" />
+              <Icon icon="mingcute:gift-fill" width="18" />
               {{ submitting ? '正在挂…' : '挂上去' }}
             </button>
           </template>
           <p v-else class="xmas-hint" style="margin:0; cursor:pointer; text-decoration:underline;" @click="hangForm = true">
             也想送一句祝福？点这里挂一件小礼物。
           </p>
-          <p v-if="hungOk" class="xmas-ok"><Icon icon="mdi:check-circle" width="16" /> 挂好啦，平安夜见！</p>
+          <p v-if="hungOk" class="xmas-ok"><Icon icon="mingcute:check-circle-fill" width="16" /> 挂好啦，平安夜见！</p>
         </section>
 
         <section v-if="revealed && tree.ornaments.length" class="xmas-card">
-          <h2 class="xmas-card-title"><Icon icon="mdi:message-heart-outline" width="20" /> 挂在树上的悄悄话</h2>
+          <h2 class="xmas-card-title"><Icon icon="mingcute:message-2-line" width="20" /> 挂在树上的悄悄话</h2>
           <ul class="xmas-wall">
             <li v-for="o in tree.ornaments" :key="o.id" class="xmas-wall-item">
               <span class="xmas-wall-icon" :style="{ color: itemColor(o) }">
@@ -434,14 +434,14 @@ onBeforeUnmount(() => {
                 title="撤下礼物"
                 @click="removeOrnament(o.id)"
               >
-                <Icon icon="mdi:delete-outline" width="15" />
+                <Icon icon="mingcute:delete-2-line" width="15" />
               </button>
             </li>
           </ul>
         </section>
 
         <section v-else-if="tree.ornaments.length" class="xmas-card">
-          <h2 class="xmas-card-title"><Icon icon="mdi:eye-off-outline" width="20" /> 谁挂了什么？</h2>
+          <h2 class="xmas-card-title"><Icon icon="mingcute:eye-off-line" width="20" /> 谁挂了什么？</h2>
           <p class="xmas-hint" style="margin:0">
             树上已经有 {{ tree.ornaments.length }} 件礼物了，但昵称和留言都要等平安夜 20:00 才揭晓。
           </p>

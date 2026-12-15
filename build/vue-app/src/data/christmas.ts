@@ -1,13 +1,13 @@
-// 圣诞树共享数据：礼物图标（iconify）、类型、我的树（localStorage）
+// 圣诞树共享数据：礼物图标（MingCute）、类型、我的树（localStorage）
 export const CHRISTMAS_ITEMS = [
-  'mdi:star-four-points',
-  'mdi:bell',
-  'mdi:candy',
-  'mdi:gift',
-  'mdi:sock',
-  'mdi:snowflake',
-  'mdi:lightbulb-on',
-  'mdi:heart',
+  'mingcute:star-topper-fill',
+  'mingcute:bell-ringing-fill',
+  'mingcute:candy-fill',
+  'mingcute:gift-fill',
+  'mingcute:sock-fill',
+  'mingcute:snowflake-fill',
+  'mingcute:light-snow-fill',
+  'mingcute:heart-fill',
 ]
 
 export const CHRISTMAS_ITEM_COLORS = ['#c94f43', '#d4a24e', '#3e7d5a', '#b8674f', '#7c9a5b', '#c9793f']

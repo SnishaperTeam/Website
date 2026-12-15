@@ -5,14 +5,14 @@ import { checkRate, clientIp, rateLimited } from '../../../../_shared/rateLimit'
 
 // POST /api/christmas/trees/:code/ornaments → 在树上挂一件礼物（必须填昵称）
 const ITEMS = [
-  'mdi:star-four-points',
-  'mdi:bell',
-  'mdi:candy',
-  'mdi:gift',
-  'mdi:sock',
-  'mdi:snowflake',
-  'mdi:lightbulb-on',
-  'mdi:heart',
+  'mingcute:star-topper-fill',
+  'mingcute:bell-ringing-fill',
+  'mingcute:candy-fill',
+  'mingcute:gift-fill',
+  'mingcute:sock-fill',
+  'mingcute:snowflake-fill',
+  'mingcute:light-snow-fill',
+  'mingcute:heart-fill',
 ]
 const MAX_ORNAMENTS = 200
 

@@ -194,7 +194,7 @@
               你种下的圣诞树。留言会在平安夜 20:00 统一揭晓。
             </p>
             <div v-for="t in christmasTrees" :key="t.code" class="oauth-line">
-              <Icon icon="mdi:pine-tree" width="18" />
+              <Icon icon="mingcute:tree-fill" width="18" />
               <RouterLink :to="`/christmas/${t.code}`" class="oauth-name">{{ t.code }}</RouterLink>
               <span class="profile-meta">{{ t.ornaments }} 件礼物 · 种于 {{ formatDate(t.createdAt) }}</span>
             </div>
