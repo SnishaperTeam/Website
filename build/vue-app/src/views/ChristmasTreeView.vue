@@ -51,6 +51,35 @@ const submitting = ref(false)
 const formError = ref('')
 const hungOk = ref(false)
 
+// 点击礼物展开详情
+const ITEM_LABELS: Record<string, string> = {
+  'mdi:star-four-points': '星星',
+  'mdi:bell': '铃铛',
+  'mdi:candy': '糖果',
+  'mdi:gift': '礼物盒',
+  'mdi:sock': '圣诞袜',
+  'mdi:snowflake': '雪花',
+  'mdi:lightbulb-on': '彩灯',
+  'mdi:heart': '爱心',
+}
+const selected = ref<ChristmasOrnament | null>(null)
+
+function toggleDetail(o: ChristmasOrnament) {
+  selected.value = selected.value?.id === o.id ? null : o
+}
+
+function fmtTime(s?: string): string {
+  if (!s) return ''
+  const d = new Date(s.includes('T') ? s : s.replace(' ', 'T') + 'Z')
+  return d.toLocaleString('zh-CN', {
+    timeZone: 'Asia/Shanghai',
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
 async function load() {
   loading.value = true
   notFound.value = false
@@ -135,11 +164,12 @@ function treeHalfWidthAt(y: number): number {
 
 function ornamentStyle(o: ChristmasOrnament) {
   const h = hashCode(o.id)
-  const top = 14 + (h % 72)
+  // 19% 起：树冠顶端太窄放不下 20px 图标，从图标能完全落进三角形的最低点开始
+  const top = 19 + (h % 67)
   const y = (top / 100) * 280
   const cover = treeHalfWidthAt(y)
-  const margin = Math.min(12, cover * 0.35)
-  const usable = Math.max(0, cover - margin)
+  // 图标半宽约 10px + 摆动余量
+  const usable = Math.max(0, cover - 12)
   const off = ((h >> 8) % 200) / 100 - 1
   const leftPx = 130 + off * usable
   return {
@@ -175,7 +205,7 @@ async function hangOrnament() {
       },
     )
     if (tree.value) {
-      const ornament: ChristmasOrnament = { id: data.id, item: data.item }
+      const ornament: ChristmasOrnament = { id: data.id, item: data.item, createdAt: new Date().toISOString() }
       if (tree.value.revealed) {
         ornament.nickname = nickname.value.trim()
         ornament.message = message.value.trim()
@@ -291,8 +321,10 @@ onBeforeUnmount(() => {
               v-for="o in tree.ornaments"
               :key="o.id"
               class="xmas-ornament"
+              :class="{ 'xmas-ornament-on': selected?.id === o.id }"
               :style="ornamentStyle(o)"
               :title="revealed ? o.nickname : undefined"
+              @click="toggleDetail(o)"
             >
               <Icon :icon="o.item" width="20" />
               <button
@@ -305,6 +337,29 @@ onBeforeUnmount(() => {
                 <Icon icon="mdi:close" width="10" />
               </button>
             </span>
+          </div>
+
+          <div v-if="selected" class="xmas-detail">
+            <span class="xmas-detail-icon" :style="{ color: itemColor(selected) }">
+              <Icon :icon="selected.item" width="22" />
+            </span>
+            <div class="xmas-detail-body">
+              <p class="xmas-detail-line">
+                <b>{{ selected.nickname || '神秘朋友' }}</b>
+                挂了一件{{ ITEM_LABELS[selected.item] || '礼物' }}
+              </p>
+              <p class="xmas-detail-time">{{ fmtTime(selected.createdAt) }} 挂上</p>
+              <p v-if="revealed" class="xmas-detail-msg">
+                “{{ selected.message || '什么也没说，只是悄悄挂了件礼物' }}”
+              </p>
+              <p v-else class="xmas-detail-locked">
+                <Icon icon="mdi:lock-outline" width="14" />
+                想说的话平安夜 20:00 揭晓
+              </p>
+            </div>
+            <button class="xmas-detail-close" title="收起" @click="selected = null">
+              <Icon icon="mdi:close" width="14" />
+            </button>
           </div>
 
           <p class="xmas-count">
@@ -573,6 +628,53 @@ onBeforeUnmount(() => {
   font-family: inherit;
 }
 .xmas-ornament-del:hover { background: #a83a30; }
+.xmas-ornament { cursor: pointer; }
+.xmas-ornament-on { filter: drop-shadow(0 0 6px rgba(212, 162, 78, 0.9)); }
+.xmas-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #faf3e4;
+  border: 1px solid #ecd9b8;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 14px;
+}
+.xmas-detail-icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #fffdf8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.xmas-detail-body { flex: 1; min-width: 0; }
+.xmas-detail-line { margin: 0 0 4px; font-size: 14px; color: #5b4636; }
+.xmas-detail-line b { color: #3e7d5a; }
+.xmas-detail-time { margin: 0 0 4px; font-size: 12px; color: #b3997d; }
+.xmas-detail-msg { margin: 0; font-size: 14px; color: #8a6f58; line-height: 1.7; }
+.xmas-detail-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 12px;
+  color: #b3997d;
+  background: #f6ead6;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.xmas-detail-close {
+  border: none;
+  background: none;
+  color: #c9b394;
+  cursor: pointer;
+  padding: 2px;
+  font-family: inherit;
+}
+.xmas-detail-close:hover { color: #c94f43; }
 .xmas-ornament-del:disabled { opacity: 0.5; cursor: not-allowed; }
 @keyframes xmas-hang {
   0%, 100% { transform: translate(-50%, -50%) rotate(-4deg); }
