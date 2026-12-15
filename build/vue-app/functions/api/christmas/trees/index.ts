@@ -1,4 +1,4 @@
-import { readBody } from '../../../_shared/auth'
+import { readBody, str } from '../../../_shared/auth'
 import { getDb } from '../../../_shared/db'
 import { fail, json, newId, type Env } from '../../../_shared/types'
 import { checkRate, clientIp, rateLimited } from '../../../_shared/rateLimit'
@@ -31,6 +31,42 @@ function newCode(): string {
   return code
 }
 
+interface AllTreeRow {
+  code: string
+  name: string | null
+  reveal_at: string
+  created_at: string
+  ornament_count: number
+  user_nickname: string | null
+  account_nickname: string | null
+}
+
+// GET /api/christmas/trees → 所有圣诞树（公开：名称 + 创建者昵称 + 创建时间 + 礼物数）
+export const onRequestGet = async (context: { request: Request; env: Env }) => {
+  const rows = await getDb(context.env)
+    .prepare(
+      `SELECT t.code, t.name, t.reveal_at, t.created_at,
+              (SELECT COUNT(*) FROM christmas_ornaments o WHERE o.tree_code = t.code) AS ornament_count,
+              u.nickname AS user_nickname, a.nickname AS account_nickname
+       FROM christmas_trees t
+       LEFT JOIN users u ON u.id = t.user_id
+       LEFT JOIN christmas_accounts a ON a.id = t.account_id
+       ORDER BY t.created_at DESC LIMIT 200`,
+    )
+    .all<AllTreeRow>()
+
+  return json({
+    trees: rows.results.map((row) => ({
+      code: row.code,
+      name: row.name,
+      creator: row.user_nickname || row.account_nickname || '匿名',
+      createdAt: row.created_at,
+      revealAt: row.reveal_at,
+      ornaments: row.ornament_count,
+    })),
+  })
+}
+
 export const onRequestPost = async (context: {
   request: Request
   env: Env
@@ -42,8 +78,12 @@ export const onRequestPost = async (context: {
   const body = await readBody(context.request)
   if (body instanceof Response) return body
 
-  // 已登录（主站账号或圣诞账号）时树归入账号，匿名树不归属
+  // 必须登录（主站账号或圣诞账号）才能种树，树归入账号
   const owner = await resolveOwner(context.request, context.env)
+  if (!owner) return fail('请先登录主站账号或圣诞账号再种树', 401)
+
+  const name = str(body.name)
+  if (name.length > 30) return fail('树名称最多 30 个字符')
 
   const db = getDb(context.env)
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -55,12 +95,12 @@ export const onRequestPost = async (context: {
 
     const revealAt = nextRevealAt()
     await db.prepare(
-      'INSERT INTO christmas_trees (id, code, reveal_at, account_id, user_id) VALUES (?, ?, ?, ?, ?)',
+      'INSERT INTO christmas_trees (id, code, name, reveal_at, account_id, user_id) VALUES (?, ?, ?, ?, ?, ?)',
     )
-      .bind(newId(), code, revealAt, owner?.type === 'xmas' ? owner.id : null, owner?.type === 'main' ? owner.id : null)
+      .bind(newId(), code, name || null, revealAt, owner?.type === 'xmas' ? owner.id : null, owner?.type === 'main' ? owner.id : null)
       .run()
 
-    return json({ code, revealAt }, 201)
+    return json({ code, name: name || null, revealAt }, 201)
   }
 
   return fail('创建失败，请重试', 500)

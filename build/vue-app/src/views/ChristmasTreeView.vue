@@ -9,11 +9,14 @@ import {
   formatRevealAt,
   markTreeMine,
   myTrees,
+  removeTreeMine,
   type ChristmasOrnament,
   type ChristmasTreeData,
 } from '@/data/christmas'
+import { useRouter } from 'vue-router'
 
 const route = useRoute()
+const router = useRouter()
 const code = computed(() => String(route.params.code || '').toLowerCase())
 
 const loading = ref(true)
@@ -61,6 +64,39 @@ async function load() {
   }
 }
 
+// 树的主人或管理员删除整棵树
+const deletingTree = ref(false)
+async function deleteTree() {
+  if (deletingTree.value || !tree.value) return
+  if (!window.confirm('确定删除这棵圣诞树？树上的所有礼物和留言都会一起消失。')) return
+  deletingTree.value = true
+  try {
+    await apiRequest(`/api/christmas/trees/${code.value}`, { method: 'DELETE' })
+    removeTreeMine(code.value)
+    router.push('/christmas')
+  } catch (e) {
+    window.alert(e instanceof Error ? e.message : '删除失败，请重试')
+  } finally {
+    deletingTree.value = false
+  }
+}
+
+// 树的主人或管理员重命名
+async function renameTree() {
+  if (!tree.value) return
+  const name = window.prompt('给这棵树起个名字（30 字以内，可留空清除）：', tree.value.name || '')
+  if (name === null) return
+  try {
+    const data = await apiRequest<{ ok: boolean; name: string | null }>(`/api/christmas/trees/${code.value}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ name: name.trim() }),
+    })
+    tree.value.name = data.name
+  } catch (e) {
+    window.alert(e instanceof Error ? e.message : '改名失败，请重试')
+  }
+}
+
 // 树的主人撤下礼物
 async function removeOrnament(id: string) {
   if (removing.value) return
@@ -84,14 +120,30 @@ function hashCode(id: string): number {
   return h
 }
 
+// 树冠轮廓：三层三角形（与 CSS 的 .xmas-tri-* 一致），容器 260x280
+// 返回 y 高度处树冠的半宽（px）
+function treeHalfWidthAt(y: number): number {
+  let w = 0
+  const seg = (y0: number, y1: number, half: number) => {
+    if (y >= y0 && y <= y1) w = Math.max(w, half * ((y - y0) / (y1 - y0)))
+  }
+  seg(26, 102, 66)
+  seg(88, 174, 90)
+  seg(158, 250, 118)
+  return w
+}
+
 function ornamentStyle(o: ChristmasOrnament) {
   const h = hashCode(o.id)
-  const top = 20 + (h % 62)
-  const spread = (top - 20) / 62
-  const half = 8 + spread * 32
+  const top = 14 + (h % 72)
+  const y = (top / 100) * 280
+  const cover = treeHalfWidthAt(y)
+  const margin = Math.min(12, cover * 0.35)
+  const usable = Math.max(0, cover - margin)
   const off = ((h >> 8) % 200) / 100 - 1
+  const leftPx = 130 + off * usable
   return {
-    left: `${50 + off * half}%`,
+    left: `${(leftPx / 260) * 100}%`,
     top: `${top}%`,
     color: CHRISTMAS_ITEM_COLORS[h % CHRISTMAS_ITEM_COLORS.length],
     animationDelay: `${(h >> 4) % 20 / 10}s`,
@@ -204,11 +256,30 @@ onBeforeUnmount(() => {
           <div class="xmas-code-row">
             <span class="xmas-code-label">树编码</span>
             <span class="xmas-code-value">{{ tree.code }}</span>
+            <button
+              v-if="tree.mine || tree.isAdmin"
+              class="xmas-share"
+              title="重命名"
+              @click="renameTree"
+            >
+              <Icon icon="mdi:pencil-outline" width="14" />
+              {{ tree.name || '起名字' }}
+            </button>
             <button class="xmas-share" @click="copyShare">
               <Icon :icon="copied ? 'mdi:check' : 'mdi:share-variant'" width="15" />
               {{ copied ? '已复制' : '分享链接' }}
             </button>
           </div>
+          <p v-if="tree.name" class="xmas-tree-name">
+            <Icon icon="mdi:label-outline" width="15" /> {{ tree.name }}
+          </p>
+          <button
+            v-if="(tree.mine || tree.isAdmin) && !deletingTree"
+            class="xmas-tree-delete"
+            @click="deleteTree"
+          >
+            <Icon icon="mdi:delete-forever-outline" width="15" /> 删除这棵树
+          </button>
 
           <div class="xmas-tree">
             <Icon icon="mdi:star-four-points" width="34" class="xmas-star" />
@@ -507,6 +578,29 @@ onBeforeUnmount(() => {
   0%, 100% { transform: translate(-50%, -50%) rotate(-4deg); }
   50% { transform: translate(-50%, -50%) rotate(4deg); }
 }
+.xmas-tree-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  font-size: 17px;
+  color: #b0433b;
+  font-family: Georgia, 'Songti SC', 'SimSun', serif;
+  margin: 0 0 6px;
+}
+.xmas-tree-delete {
+  display: block;
+  margin: 0 auto 4px;
+  border: 1px solid #f2cfc8;
+  background: #fdeee9;
+  color: #c94f43;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.xmas-tree-delete:hover { background: #fadfd8; }
 .xmas-count {
   display: flex;
   align-items: center;

@@ -1,11 +1,12 @@
 import { readBody, requireUser, str } from '../../_shared/auth'
+import { isAdminEmail, type AdminEnv } from '../../_shared/adminAuth'
 import { getDb } from '../../_shared/db'
 import { fail, json, toPrivateUser, type Env, type UserRow } from '../../_shared/types'
 
 export const onRequestGet = async (context: { request: Request; env: Env }) => {
   const auth = await requireUser(context.request, context.env)
   if (auth instanceof Response) return auth
-  return json({ user: toPrivateUser(auth.row) })
+  return json({ user: { ...toPrivateUser(auth.row), isAdmin: isAdminEmail(auth.row.email, context.env as AdminEnv) } })
 }
 
 export const onRequestPatch = async (context: { request: Request; env: Env }) => {

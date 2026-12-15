@@ -6,6 +6,7 @@ export interface AuthUser {
   nickname: string
   avatarUrl: string | null
   createdAt: string
+  isAdmin?: boolean
 }
 
 const TOKEN_KEY = 'auth_token'

@@ -11,6 +11,7 @@ import {
   xmasAccount,
   xmasHeaders,
   xmasToken,
+  type AllTreeInfo,
   type ChristmasAccount,
   type CreateTreeResult,
   type MyTreeInfo,
@@ -26,6 +27,38 @@ const codeInput = ref('')
 const codeError = ref('')
 const mine = ref<string[]>([])
 const serverTrees = ref<MyTreeInfo[]>([])
+const allTrees = ref<AllTreeInfo[]>([])
+const treeNameInput = ref('')
+const listSearch = ref('')
+
+const filteredTrees = computed(() => {
+  const q = listSearch.value.trim().toLowerCase()
+  if (!q) return allTrees.value
+  return allTrees.value.filter((t) =>
+    t.code.toLowerCase().includes(q) ||
+    (t.name || '').toLowerCase().includes(q) ||
+    t.creator.toLowerCase().includes(q),
+  )
+})
+
+async function loadAllTrees() {
+  try {
+    const data = await apiRequest<{ trees: AllTreeInfo[] }>('/api/christmas/trees')
+    allTrees.value = data.trees || []
+  } catch {
+    allTrees.value = []
+  }
+}
+
+function formatTime(iso: string): string {
+  return new Date(iso.replace(' ', 'T') + (iso.includes('Z') ? '' : 'Z')).toLocaleString('zh-CN', {
+    timeZone: 'Asia/Shanghai',
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
 
 // 圣诞账号（昵称+密码，独立于主站登录）
 const account = ref<ChristmasAccount | null>(xmasAccount())
@@ -37,11 +70,11 @@ const accBusy = ref(false)
 
 const treeEntries = computed(() => {
   const seen = new Set<string>()
-  const entries: { code: string; localOnly: boolean }[] = []
+  const entries: { code: string; name?: string | null; localOnly: boolean }[] = []
   for (const t of serverTrees.value) {
     if (!seen.has(t.code)) {
       seen.add(t.code)
-      entries.push({ code: t.code, localOnly: false })
+      entries.push({ code: t.code, name: t.name, localOnly: false })
     }
   }
   for (const code of mine.value) {
@@ -125,11 +158,14 @@ async function createTree() {
   creating.value = true
   createError.value = ''
   try {
+    const name = treeNameInput.value.trim()
     const data = await apiRequest<CreateTreeResult>('/api/christmas/trees', {
       method: 'POST',
       headers: xmasHeaders(),
+      body: JSON.stringify(name ? { name } : {}),
     })
     markTreeMine(data.code)
+    treeNameInput.value = ''
     router.push(`/christmas/${data.code}?new=1`)
   } catch (e) {
     createError.value = e instanceof Error ? e.message : '创建失败，请重试'
@@ -148,7 +184,10 @@ function goTree() {
   router.push(`/christmas/${code}`)
 }
 
-onMounted(refreshMine)
+onMounted(() => {
+  refreshMine()
+  void loadAllTrees()
+})
 </script>
 
 <template>
@@ -216,12 +255,21 @@ onMounted(refreshMine)
 
       <section class="xmas-card">
         <h2 class="xmas-card-title"><Icon icon="mdi:pine-tree" width="20" /> 种一棵新树</h2>
-        <p class="xmas-hint">不需要登录，创建后会得到一个专属链接，记得保存好。</p>
-        <button class="xmas-btn xmas-btn-primary" :disabled="creating" @click="createTree">
-          <Icon icon="mdi:gift" width="18" />
-          {{ creating ? '正在种树…' : '创建我的圣诞树' }}
-        </button>
-        <p v-if="createError" class="xmas-error">{{ createError }}</p>
+        <template v-if="user || account">
+          <p class="xmas-hint">种下的树会存进你当前登录的账号。可以起个名字（可不填）。</p>
+          <input v-model="treeNameInput" class="xmas-input xmas-stack" maxlength="30" placeholder="树名称，如「小镇圣诞树」">
+          <button class="xmas-btn xmas-btn-primary" :disabled="creating" @click="createTree">
+            <Icon icon="mdi:gift" width="18" />
+            {{ creating ? '正在种树…' : '创建我的圣诞树' }}
+          </button>
+          <p v-if="createError" class="xmas-error">{{ createError }}</p>
+        </template>
+        <template v-else>
+          <p class="xmas-hint">
+            需要先登录才能种树：<RouterLink to="/auth">登录主站账号</RouterLink>
+            ，或在上方用昵称 + 密码注册一个圣诞账号。
+          </p>
+        </template>
       </section>
 
       <section class="xmas-card">
@@ -247,10 +295,29 @@ onMounted(refreshMine)
         <ul class="xmas-mine">
           <li v-for="entry in treeEntries" :key="entry.code">
             <RouterLink :to="`/christmas/${entry.code}`" class="xmas-mine-link">
-              <Icon icon="mdi:pine-tree" width="16" /> {{ entry.code }}
+              <Icon icon="mdi:pine-tree" width="16" /> {{ entry.name || entry.code }}
             </RouterLink>
             <span v-if="entry.localOnly" class="xmas-local-tag">仅本机</span>
           </li>
+        </ul>
+      </section>
+
+      <section v-if="allTrees.length" class="xmas-card">
+        <h2 class="xmas-card-title"><Icon icon="mdi:forest" width="20" /> 所有圣诞树</h2>
+        <input v-model="listSearch" class="xmas-input xmas-stack" maxlength="30" placeholder="搜索名称 / 编码 / 创建者">
+        <ul class="xmas-all">
+          <li v-for="t in filteredTrees" :key="t.code">
+            <RouterLink :to="`/christmas/${t.code}`" class="xmas-all-link">
+              <span class="xmas-all-code">
+                <Icon icon="mdi:pine-tree" width="15" />
+                {{ t.name || t.code }}
+              </span>
+              <span class="xmas-all-meta">
+                <b>{{ t.creator }}</b> · {{ t.name ? t.code + ' · ' : '' }}{{ formatTime(t.createdAt) }} · {{ t.ornaments }} 件礼物
+              </span>
+            </RouterLink>
+          </li>
+          <li v-if="!filteredTrees.length" class="xmas-all-empty">没有匹配的圣诞树</li>
         </ul>
       </section>
 
@@ -474,6 +541,31 @@ onMounted(refreshMine)
   padding: 0;
 }
 .xmas-linklike:hover { color: #2f6647; }
+.xmas-all { list-style: none; margin: 0; padding: 0; }
+.xmas-all li { border-bottom: 1px dashed #f0e0c8; }
+.xmas-all li:last-child { border-bottom: none; }
+.xmas-all-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  color: #5b4636;
+  text-decoration: none;
+  border-radius: 10px;
+}
+.xmas-all-link:hover { background: #faf3e4; }
+.xmas-all-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #b0433b;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  min-width: 96px;
+}
+.xmas-all-meta { font-size: 13px; color: #8a6f58; }
+.xmas-all-meta b { color: #3e7d5a; }
+.xmas-all-empty { text-align: center; color: #b3997d; font-size: 13px; padding: 14px 0; }
 .xmas-footer {
   text-align: center;
   font-size: 13px;

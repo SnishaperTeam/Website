@@ -22,14 +22,17 @@ export interface ChristmasOrnament {
 
 export interface ChristmasTreeData {
   code: string
+  name?: string | null
   revealAt: string
   revealed: boolean
   mine: boolean
+  isAdmin?: boolean
   ornaments: ChristmasOrnament[]
 }
 
 export interface CreateTreeResult {
   code: string
+  name?: string | null
   revealAt: string
 }
 
@@ -40,8 +43,18 @@ export interface ChristmasAccount {
 
 export interface MyTreeInfo {
   code: string
+  name?: string | null
   revealAt: string
   createdAt: string
+  ornaments: number
+}
+
+export interface AllTreeInfo {
+  code: string
+  name?: string | null
+  creator: string
+  createdAt: string
+  revealAt: string
   ornaments: number
 }
 
@@ -98,6 +111,10 @@ export function markTreeMine(code: string) {
   const list = myTrees()
   if (!list.includes(code)) list.push(code)
   localStorage.setItem(MINE_KEY, JSON.stringify(list))
+}
+
+export function removeTreeMine(code: string) {
+  localStorage.setItem(MINE_KEY, JSON.stringify(myTrees().filter((c) => c !== code)))
 }
 
 export function formatRevealAt(iso: string): string {

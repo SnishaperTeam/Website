@@ -4,6 +4,7 @@ import { resolveOwner } from './_shared/owner'
 
 interface TreeRow {
   code: string
+  name: string | null
   reveal_at: string
   created_at: string
   ornament_count: number
@@ -17,7 +18,7 @@ export const onRequestGet = async (context: { request: Request; env: Env }) => {
   const where = owner.type === 'main' ? 't.user_id = ?' : 't.account_id = ?'
   const rows = await getDb(context.env)
     .prepare(
-      `SELECT t.code, t.reveal_at, t.created_at,
+      `SELECT t.code, t.name, t.reveal_at, t.created_at,
               (SELECT COUNT(*) FROM christmas_ornaments o WHERE o.tree_code = t.code) AS ornament_count
        FROM christmas_trees t WHERE ${where} ORDER BY t.created_at DESC LIMIT 200`,
     )
@@ -27,6 +28,7 @@ export const onRequestGet = async (context: { request: Request; env: Env }) => {
   return json({
     trees: rows.results.map((row) => ({
       code: row.code,
+      name: row.name,
       revealAt: row.reveal_at,
       createdAt: row.created_at,
       ornaments: row.ornament_count,

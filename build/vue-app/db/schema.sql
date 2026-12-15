@@ -71,6 +71,9 @@ CREATE TABLE IF NOT EXISTS christmas_ornaments (
 
 CREATE INDEX IF NOT EXISTS idx_christmas_ornaments_tree ON christmas_ornaments (tree_code);
 
+-- 圣诞树名称（可选，主人或管理员可改）
+ALTER TABLE christmas_trees ADD COLUMN IF NOT EXISTS name TEXT;
+
 -- ===== 圣诞树账号：昵称+密码注册（无邮箱），可绑定主站用户合并数据 =====
 
 CREATE TABLE IF NOT EXISTS christmas_accounts (
