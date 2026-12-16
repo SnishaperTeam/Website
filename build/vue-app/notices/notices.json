@@ -1,6 +1,6 @@
 {
-  "version": 17,
-  "updated_at": "2026-12-14T15:01:41.780Z",
+  "version": 18,
+  "updated_at": "2026-12-16T12:22:48.227Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,6 +13,20 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
+    },
+    {
+      "id": "release-v1.31.0-alpha.9",
+      "title": "SniShaper v1.31.0-alpha.9 发布",
+      "title_en": "SniShaper v1.31.0-alpha.9 released",
+      "title_ru": "Выпущен SniShaper v1.31.0-alpha.9",
+      "body": "SniShaper 的新版本发布了，带来了全新的下载界面、启动更新检查和无模态证书引导，提高了用户体验。IP 池订阅现在支持首选域名，提供了更多的灵活性和控制。应用程序已经迁移到 HeroUI v3，包括 DNS、路由、连接、进化和关于页面的迁移。\n\n完整更新日志与下载资产见本次发版页面：https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.9",
+      "body_en": "A new version of SniShaper has been released, featuring a global download dock, startup update check, and modal-free certificate onboarding to enhance user experience. IP pool subscriptions now accept preferred domains, providing users with more flexibility and control. The application has been migrated to HeroUI v3, including the migration of DNS, routing, connections, evolution, and about pages.\n\nFull release notes and downloadable assets: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.9",
+      "body_ru": "Вышла новая версия SniShaper, в которой представлен глобальный док загрузки, проверка обновлений при запуске и настройка сертификата без модального окна, что улучшает пользовательский опыт. Подписки на пулы IP теперь поддерживают предпочитаемые домены, предоставляя пользователям больше гибкости и контроля. Приложение было перенесено на HeroUI v3, включая миграцию страниц DNS, маршрутизации, подключений, эволюции и информации.\n\nПолные примечания и файлы выпуска: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.9",
+      "level": "info",
+      "published_at": "2026-12-16T12:22:45Z",
+      "link": "https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.9",
+      "link_text": "查看本次发版说明",
+      "pinned": false
     },
     {
       "id": "release-v1.31.0-alpha.8",
