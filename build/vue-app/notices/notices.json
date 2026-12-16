@@ -1,6 +1,6 @@
 {
-  "version": 18,
-  "updated_at": "2026-12-16T12:22:48.227Z",
+  "version": 19,
+  "updated_at": "2026-12-16T15:45:40.329Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,6 +13,20 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
+    },
+    {
+      "id": "release-v1.31.0-alpha.10",
+      "title": "SniShaper v1.31.0-alpha.10 发布",
+      "title_en": "SniShaper v1.31.0-alpha.10 released",
+      "title_ru": "Выпущен SniShaper v1.31.0-alpha.10",
+      "body": "SniShaper 的新版本增加了自定义 IP 池的健康统计，允许用户在规则编辑器中控制 SNI 策略，并添加了全局下载 dock 和启动更新检查。该版本还修复了多个 bug，提高了性能和安全性，并更新了用户界面。\n\n完整更新日志与下载资产见本次发版页面：https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.10",
+      "body_en": "The new version of SniShaper adds health statistics for custom IP pools, allows users to control SNI policies in the rule editor, and includes a global download dock and startup update check. This version also fixes several bugs, improves performance and security, and updates the user interface.\n\nFull release notes and downloadable assets: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.10",
+      "body_ru": "Новая версия SniShaper добавляет статистику здоровья для пользовательских пула IP, позволяет пользователям контролировать политику SNI в редакторе правил и включает глобальный док загрузки и проверку обновлений при запуске. Эта версия также исправляет несколько ошибок, улучшает производительность и безопасность, и обновляет пользовательский интерфейс.\n\nПолные примечания и файлы выпуска: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.10",
+      "level": "info",
+      "published_at": "2026-12-16T15:45:37Z",
+      "link": "https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.10",
+      "link_text": "查看本次发版说明",
+      "pinned": false
     },
     {
       "id": "release-v1.31.0-alpha.9",
