@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@iconify-json/mdi": "^1.2.3",
-    "@iconify-json/simple-icons": "^1.2.106",
+    "@iconify-json/simple-icons": "^1.2.107",
     "@iconify/vue": "^5.0.6",
     "bootstrap": "^5.3.9",
     "dompurify": "^3.5.1",
@@ -36,7 +36,7 @@
     "@vue/tsconfig": "^0.9.1",
     "esbuild": "^0.28.2",
     "prettier": "^3.10.2",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "vite": "^8.4.2",
     "vitepress": "^1.6.4"
   },
