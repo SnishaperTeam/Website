@@ -1,6 +1,6 @@
 {
-  "version": 19,
-  "updated_at": "2026-12-16T15:45:40.329Z",
+  "version": 20,
+  "updated_at": "2026-12-17T09:05:07.067Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,6 +13,20 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
+    },
+    {
+      "id": "release-v1.31.0-alpha.11",
+      "title": "SniShaper v1.31.0-alpha.11 发布",
+      "title_en": "SniShaper v1.31.0-alpha.11 released",
+      "title_ru": "Выпущен SniShaper v1.31.0-alpha.11",
+      "body": "SniShaper 的新版本增加了复制原始 IP 池条目、显示自定义 IP 池健康统计、SNI 策略控制和全局下载对接等功能。同时，修复了多个 Bug，提高了应用的性能和安全性。\n\n完整更新日志与下载资产见本次发版页面：https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.11",
+      "body_en": "The new version of SniShaper adds features such as copying raw IP pool entries, displaying health statistics for custom IP pools, and SNI policy controls. It also fixes several bugs, improving the application's performance and security.\n\nFull release notes and downloadable assets: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.11",
+      "body_ru": "Новая версия SniShaper добавляет функции копирования原始ных записей пула IP, отображения статистики здоровья для пользовательских пулов IP и контроля политики SNI. Кроме того, она исправляет несколько ошибок, улучшая производительность и безопасность приложения.\n\nПолные примечания и файлы выпуска: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.11",
+      "level": "info",
+      "published_at": "2026-12-17T09:05:04Z",
+      "link": "https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.11",
+      "link_text": "查看本次发版说明",
+      "pinned": false
     },
     {
       "id": "release-v1.31.0-alpha.10",
