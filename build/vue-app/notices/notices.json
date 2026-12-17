@@ -1,6 +1,6 @@
 {
-  "version": 20,
-  "updated_at": "2026-12-17T09:05:07.067Z",
+  "version": 21,
+  "updated_at": "2026-12-17T13:06:44.625Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,6 +13,20 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
+    },
+    {
+      "id": "release-v1.31.0-alpha.12",
+      "title": "SniShaper v1.31.0-alpha.12 发布",
+      "title_en": "SniShaper v1.31.0-alpha.12 released",
+      "title_ru": "Выпущен SniShaper v1.31.0-alpha.12",
+      "body": "SniShaper 的新版本发布了，增加了实时连接控制功能，优化了 IP 池管理和健康统计显示。同时，修复了多个 bug，提高了应用的稳定性和性能。另外，规则编辑器中添加了 SNI 策略控制，用户可以更好地管理自己的 SNI 策略。\n\n完整更新日志与下载资产见本次发版页面：https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.12",
+      "body_en": "A new version of SniShaper has been released, featuring a live connection control function, improved IP pool management, and enhanced health statistics display. Additionally, several bugs have been fixed to improve the application's stability and performance. The rule editor now also includes SNI policy controls, giving users more control over their SNI policies.\n\nFull release notes and downloadable assets: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.12",
+      "body_ru": "Выпущена новая версия SniShaper, в которой добавлена функция управления живыми соединениями, улучшено управление пулами IP и отображение статистики здоровья. Кроме того, исправлено несколько ошибок, чтобы повысить стабильность и производительность приложения. В редакторе правил также добавлены элементы управления политикой SNI, что дает пользователям больше контроля над своими политиками SNI.\n\nПолные примечания и файлы выпуска: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.12",
+      "level": "info",
+      "published_at": "2026-12-17T13:06:41Z",
+      "link": "https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.12",
+      "link_text": "查看本次发版说明",
+      "pinned": false
     },
     {
       "id": "release-v1.31.0-alpha.11",
