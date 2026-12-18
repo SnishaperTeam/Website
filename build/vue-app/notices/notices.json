@@ -1,6 +1,6 @@
 {
-  "version": 21,
-  "updated_at": "2026-12-17T13:06:44.625Z",
+  "version": 22,
+  "updated_at": "2026-12-18T16:00:27.962Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,6 +13,20 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
+    },
+    {
+      "id": "release-v1.31.0-alpha.13",
+      "title": "SniShaper v1.31.0-alpha.13 发布",
+      "title_en": "SniShaper v1.31.0-alpha.13 released",
+      "title_ru": "Выпущен SniShaper v1.31.0-alpha.13",
+      "body": "SniShaper 的新版本增加了实时连接的关闭控制功能，优化了 IP 池管理和健康统计功能。同时，增加了全局下载 dock 和启动更新检查，提高了用户体验。此外，修复了多个 bug 和性能问题，提高了应用的稳定性和安全性。\n\n完整更新日志与下载资产见本次发版页面：https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.13",
+      "body_en": "The new version of SniShaper adds a close control feature for live connections, refines IP pool management and health statistics. It also introduces a global download dock and startup update check, enhancing the user experience. Additionally, it fixes multiple bugs and performance issues, improving the application's stability and security.\n\nFull release notes and downloadable assets: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.13",
+      "body_ru": "Новая версия SniShaper добавляет функцию закрытия для живых соединений, оптимизирует управление пулами IP и статистику здоровья. Она также вводит глобальный док загрузки и проверку обновлений при запуске, улучшая пользовательский опыт. Кроме того, она исправляет множество ошибок и проблем с производительностью, повышая стабильность и безопасность приложения.\n\nПолные примечания и файлы выпуска: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.13",
+      "level": "info",
+      "published_at": "2026-12-18T16:00:25Z",
+      "link": "https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.13",
+      "link_text": "查看本次发版说明",
+      "pinned": false
     },
     {
       "id": "release-v1.31.0-alpha.12",
