@@ -1,6 +1,6 @@
 {
-  "version": 22,
-  "updated_at": "2026-12-18T16:00:27.962Z",
+  "version": 23,
+  "updated_at": "2026-12-19T09:14:44.231Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,6 +13,20 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
+    },
+    {
+      "id": "release-v1.31.0-alpha.14",
+      "title": "SniShaper v1.31.0-alpha.14 发布",
+      "title_en": "SniShaper v1.31.0-alpha.14 released",
+      "title_ru": "Выпущен SniShaper v1.31.0-alpha.14",
+      "body": "SniShaper 的新版本增加了规则过滤和导航首选项的持久化，增强了用户体验和工作流效率。添加了对活跃连接的关闭控制，优化了 IP 池标签，并提供了自定义 IP 池的健康统计。SNI 策略控制也被暴露在规则编辑器中，提供了更大的灵活性和自定义选项。\n\n完整更新日志与下载资产见本次发版页面：https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.14",
+      "body_en": "The new version of SniShaper persists rules filters and navigation preferences, enhancing user experience and workflow efficiency. A close control has been added to live connections, and the IP pool tab has been refined. Health statistics are now displayed for custom IP pools, and SNI policy controls have been exposed in the rule editor, offering greater flexibility and customization options.\n\nFull release notes and downloadable assets: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.14",
+      "body_ru": "Новая версия SniShaper сохраняет фильтры правил и предпочтения навигации, улучшая пользовательский опыт и эффективность рабочего процесса. Добавлен контроль закрытия активных соединений, и вкладка пула IP была усовершенствована. Теперь отображаются статистические данные о здоровье для пользовательских пулов IP, и элементы управления политикой SNI были открыты в редакторе правил, предлагая большую гибкость и возможности настройки.\n\nПолные примечания и файлы выпуска: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.14",
+      "level": "info",
+      "published_at": "2026-12-19T09:14:41Z",
+      "link": "https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-alpha.14",
+      "link_text": "查看本次发版说明",
+      "pinned": false
     },
     {
       "id": "release-v1.31.0-alpha.13",
