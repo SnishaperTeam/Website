@@ -1,6 +1,6 @@
 {
-  "version": 23,
-  "updated_at": "2026-12-19T09:14:44.231Z",
+  "version": 24,
+  "updated_at": "2026-12-20T04:17:01.651Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,6 +13,20 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
+    },
+    {
+      "id": "release-v1.31.0-beta.1",
+      "title": "SniShaper v1.31.0-beta.1 发布",
+      "title_en": "SniShaper v1.31.0-beta.1 released",
+      "title_ru": "Выпущен SniShaper v1.31.0-beta.1",
+      "body": "SniShaper 的新版本增加了系统主机 DNS 解析选项，改进了规则过滤和导航偏好，并优化了性能。该版本还修复了多个 bug，提高了应用的稳定性和安全性。另外，应用的代码库也进行了重构，提高了维护性和一致性。\n\n完整更新日志与下载资产见本次发版页面：https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-beta.1",
+      "body_en": "The new version of SniShaper includes an option to respect system hosts for DNS resolution, improves rules filtering and navigation preferences, and enhances performance. This version also fixes several bugs, improving the application's stability and security. Additionally, the application's codebase has been refactored for better maintainability and consistency.\n\nFull release notes and downloadable assets: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-beta.1",
+      "body_ru": "Новая версия SniShaper включает в себя опцию для использования системных хостов для разрешения DNS, улучшает фильтрацию правил и навигационные предпочтения, а также повышает производительность. Эта версия также исправляет несколько ошибок, повышая стабильность и безопасность приложения. Кроме того, кодовая база приложения была переработана для лучшей поддержки и согласованности.\n\nПолные примечания и файлы выпуска: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-beta.1",
+      "level": "info",
+      "published_at": "2026-12-20T04:16:58Z",
+      "link": "https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-beta.1",
+      "link_text": "查看本次发版说明",
+      "pinned": false
     },
     {
       "id": "release-v1.31.0-alpha.14",
