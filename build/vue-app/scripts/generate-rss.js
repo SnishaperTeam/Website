@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 
-const SITE_URL = 'https://jetcpp.ccwu.cc'
+const SITE_URL = 'https://snishaperteam.dpdns.org'
 
 const staticPosts = [
   {

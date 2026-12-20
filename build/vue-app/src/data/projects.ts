@@ -142,7 +142,7 @@ export const snishaperConfig: SoftwareProjectConfig = {
   subtitle: 'TLS 分片、QUIC 重建、ECH 注入 — 让你的流量在封锁网络中持续可用。',
   divider: '// snishaper',
   repo: 'SnishaperTeam/SniShaper',
-  workerBase: 'https://github.jetcpp.ccwu.cc',
+  workerBase: 'https://github.snishaperteam.dpdns.org',
   releasesUrl: 'https://github.com/SnishaperTeam/SniShaper/releases',
   terminal: {
     barTitle: 'snishaper status',
@@ -313,7 +313,7 @@ export const coreConfig: SoftwareProjectConfig = {
   subtitle: 'SniShaper 系列客户端共用的 Go 核心库：代理引擎、规则演化、TUN、证书管理、订阅解析，开箱即用。',
   divider: '// snishaper-core',
   repo: 'SnishaperTeam/snishaper-core',
-  workerBase: 'https://github.jetcpp.ccwu.cc',
+  workerBase: 'https://github.snishaperteam.dpdns.org',
   releasesUrl: 'https://github.com/SnishaperTeam/snishaper-core/releases',
   terminal: {
     barTitle: 'go get',

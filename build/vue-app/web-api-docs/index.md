@@ -1,8 +1,8 @@
 # 总览
 
-本站（[jetcpp.ccwu.cc](https://jetcpp.ccwu.cc)）后端 API 的参考文档。后端运行在 Cloudflare Pages Functions 上（`/api/*` 路径），数据存储在 D1（可切换 Supabase Postgres）。
+本站（[snishaperteam.dpdns.org](https://snishaperteam.dpdns.org)）后端 API 的参考文档。后端运行在 Cloudflare Pages Functions 上（`/api/*` 路径），数据存储在 D1（可切换 Supabase Postgres）。
 
-- **Base URL**：`https://jetcpp.ccwu.cc`
+- **Base URL**：`https://snishaperteam.dpdns.org`
 - **所有接口**均以 `/api/` 为前缀，请求与响应体均为 JSON（`application/json; charset=utf-8`）
 
 ## 认证

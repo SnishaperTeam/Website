@@ -3,7 +3,7 @@ import { apiRequest } from '@/composables/useSiteData'
 export const MAX_IMAGE_BYTES = 3 * 1024 * 1024
 const ALLOWED = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif']
 const UPLOAD_TIMEOUT = 45000
-const SUPABASE_PROXY = String(import.meta.env.VITE_SUPABASE_PROXY || 'https://supabase.jetcpp.ccwu.cc').replace(/\/$/, '')
+const SUPABASE_PROXY = String(import.meta.env.VITE_SUPABASE_PROXY || 'https://supabase.snishaperteam.dpdns.org').replace(/\/$/, '')
 
 function readAsDataURL(file: File): Promise<string> {
   return new Promise((resolve, reject) => {

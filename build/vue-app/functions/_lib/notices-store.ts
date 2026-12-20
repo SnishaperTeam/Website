@@ -52,14 +52,14 @@ export const DEFAULT_TARGET: StoreTarget = {
   repo: DEFAULT_REPO,
   file: DEFAULT_FILE,
   branch: DEFAULT_BRANCH,
-  cacheKey: 'https://notices.jetcpp.ccwu.cc/api/notices',
+  cacheKey: 'https://notices.snishaperteam.dpdns.org/api/notices',
 }
 
 export const DROID_TARGET: StoreTarget = {
   repo: DEFAULT_REPO,
   file: DROID_FILE,
   branch: DEFAULT_BRANCH,
-  cacheKey: 'https://notices.jetcpp.ccwu.cc/api/notices?product=SnishaperDroid',
+  cacheKey: 'https://notices.snishaperteam.dpdns.org/api/notices?product=SnishaperDroid',
 }
 
 export const CACHE_KEY = DEFAULT_TARGET.cacheKey
