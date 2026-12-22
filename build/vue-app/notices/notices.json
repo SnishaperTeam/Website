@@ -1,6 +1,6 @@
 {
-  "version": 24,
-  "updated_at": "2026-12-20T04:17:01.651Z",
+  "version": 25,
+  "updated_at": "2026-12-22T05:25:24.183Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,6 +13,20 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
+    },
+    {
+      "id": "release-v1.31.0-beta.2",
+      "title": "SniShaper v1.31.0-beta.2 发布",
+      "title_en": "SniShaper v1.31.0-beta.2 released",
+      "title_ru": "Выпущен SniShaper v1.31.0-beta.2",
+      "body": "SniShaper 的新版本增加了 SNI 欺骗策略编辑功能，允许用户配置 SNI 欺骗设置。添加了新的选项以尊重系统主机进行 DNS 解析，提供了更多的 DNS 配置灵活性。用户现在可以持久化规则过滤器和添加导航首选项，增强了用户体验。\n\n完整更新日志与下载资产见本次发版页面：https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-beta.2",
+      "body_en": "The new version of SniShaper introduces SNI spoof policy editing, allowing users to configure SNI spoofing settings. A new option has been added to respect system hosts for DNS resolution, providing more flexibility in DNS configuration. Users can now persist rules filters and add navigation preferences, enhancing the overall user experience.\n\nFull release notes and downloadable assets: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-beta.2",
+      "body_ru": "Новая версия SniShaper добавила функцию редактирования политики SNI-спуфинга, позволяющую пользователям настраивать параметры SNI-спуфинга. Была добавлена новая опция для уважения системных хостов для разрешения DNS, предоставляющая больше гибкости в конфигурации DNS. Пользователи теперь могут сохранять фильтры правил и добавлять предпочтения навигации, улучшая общий пользовательский опыт.\n\nПолные примечания и файлы выпуска: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-beta.2",
+      "level": "info",
+      "published_at": "2026-12-22T05:25:21Z",
+      "link": "https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-beta.2",
+      "link_text": "查看本次发版说明",
+      "pinned": false
     },
     {
       "id": "release-v1.31.0-beta.1",
