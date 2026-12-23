@@ -16,7 +16,7 @@ const MIME_EXT: Record<string, string> = {
   'image/avif': 'avif',
 }
 
-function decodeBase64(input: string): Uint8Array {
+function decodeBase64(input: string): Uint8Array<ArrayBuffer> {
   const raw = atob(input)
   const out = new Uint8Array(raw.length)
   for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i)

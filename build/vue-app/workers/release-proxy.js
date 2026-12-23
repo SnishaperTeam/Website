@@ -156,6 +156,7 @@ export default {
 
     try {
       const cached = await caches.default.match(cacheKey)
+      if (cached) return cached
 
       let data = null
       let rateLimit = null

@@ -32,7 +32,13 @@ export const onRequestGet = async (context: {
   const slug = context.params.slug
   if (!slug) return fail('缺少 slug', 400)
 
-  const rows = await getDb(context.env)
+  const db = getDb(context.env)
+  const draft = await db.prepare('SELECT id FROM user_posts WHERE slug = ? AND published = 0')
+    .bind(slug)
+    .first()
+  if (draft) return fail('文章不存在', 404)
+
+  const rows = await db
     .prepare(
       `SELECT c.*, u.nickname, u.avatar_url FROM comments c LEFT JOIN users u ON u.id = c.user_id
        WHERE c.post_slug = ? ORDER BY c.created_at ASC LIMIT 500`,
@@ -54,6 +60,12 @@ export const onRequestPost = async (context: {
   const slug = context.params.slug
   if (!slug) return fail('缺少 slug', 400)
 
+  const db = getDb(context.env)
+  const draft = await db.prepare('SELECT id FROM user_posts WHERE slug = ? AND published = 0')
+    .bind(slug)
+    .first()
+  if (draft) return fail('文章不存在', 404)
+
   const body = await readBody(context.request)
   if (body instanceof Response) return body
 
@@ -62,7 +74,7 @@ export const onRequestPost = async (context: {
   if (content.length > 2000) return fail('评论过长')
 
   const id = newId()
-  await getDb(context.env)
+  await db
     .prepare('INSERT INTO comments (id, post_slug, user_id, content) VALUES (?, ?, ?, ?)')
     .bind(id, slug, auth.userId, content)
     .run()

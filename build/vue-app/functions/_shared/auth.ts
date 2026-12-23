@@ -36,9 +36,35 @@ export async function requireUser(request: Request, env: Env): Promise<AuthedReq
   return { userId: row.id, email: row.email, row }
 }
 
+const MAX_BODY_BYTES = 6 * 1024 * 1024
+
 export async function readBody(request: Request): Promise<Record<string, unknown> | Response> {
+  if (Number(request.headers.get('content-length') || '0') > MAX_BODY_BYTES) {
+    return fail('请求体过大', 413)
+  }
   try {
-    const raw = await request.text()
+    const reader = request.body?.getReader()
+    if (!reader) return {}
+    const chunks: Uint8Array[] = []
+    let total = 0
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      total += value.byteLength
+      if (total > MAX_BODY_BYTES) {
+        await reader.cancel().catch(() => {})
+        return fail('请求体过大', 413)
+      }
+      chunks.push(value)
+    }
+    if (!total) return {}
+    const bytes = new Uint8Array(total)
+    let offset = 0
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset)
+      offset += chunk.byteLength
+    }
+    const raw = new TextDecoder().decode(bytes)
     if (!raw.trim()) return {}
     const data = JSON.parse(raw)
     if (!data || typeof data !== 'object') return fail('请求格式错误', 400)

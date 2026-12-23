@@ -39,8 +39,6 @@ export interface StoreTarget {
   cacheKey: string
 }
 
-export const SESSION_TTL_MS = 12 * 60 * 60 * 1000
-
 const DEFAULT_REPO = 'SnishaperTeam/Website'
 const DEFAULT_FILE = 'build/vue-app/notices/notices.json'
 const DROID_FILE = 'build/vue-app/notices/SnishaperDroid.json'
@@ -52,17 +50,16 @@ export const DEFAULT_TARGET: StoreTarget = {
   repo: DEFAULT_REPO,
   file: DEFAULT_FILE,
   branch: DEFAULT_BRANCH,
-  cacheKey: 'https://notices.jetcpp.ccwu.cc/api/notices',
+  cacheKey: 'https://notices.snishaperteam.dpdns.org/api/notices',
 }
 
 export const DROID_TARGET: StoreTarget = {
   repo: DEFAULT_REPO,
   file: DROID_FILE,
   branch: DEFAULT_BRANCH,
-  cacheKey: 'https://notices.jetcpp.ccwu.cc/api/notices?product=SnishaperDroid',
+  cacheKey: 'https://notices.snishaperteam.dpdns.org/api/notices?product=SnishaperDroid',
 }
 
-export const CACHE_KEY = DEFAULT_TARGET.cacheKey
 export const CACHE_TTL = 60
 
 export function targetFromProduct(product: string | null): StoreTarget | null {
@@ -238,59 +235,19 @@ export async function writeDocument(
   return payload.content?.sha ?? null
 }
 
-function bytesToHex(buffer: ArrayBuffer): string {
-  return [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
-}
-
-function b64url(text: string): string {
-  return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
-}
-
-function fromB64url(text: string): string {
-  return atob(text.replace(/-/g, '+').replace(/_/g, '/'))
-}
-
-async function hmac(secret: string, data: string): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    'raw',
-    new TextEncoder().encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign'],
-  )
-  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(data))
-  return bytesToHex(signature)
-}
-
-export async function createSessionToken(secret: string): Promise<{ token: string; expires_at: string }> {
-  const expiry = Date.now() + SESSION_TTL_MS
-  const signature = await hmac(secret, `notice-session.${expiry}`)
-  return {
-    token: `${b64url(String(expiry))}.${signature}`,
-    expires_at: new Date(expiry).toISOString(),
-  }
-}
-
-export async function verifySessionToken(token: string, secret: string): Promise<boolean> {
-  const dot = token.indexOf('.')
-  if (dot <= 0 || dot === token.length - 1) return false
-  let expiry = 0
-  try {
-    expiry = Number(fromB64url(token.slice(0, dot)))
-  } catch {
-    return false
-  }
-  if (!Number.isFinite(expiry) || expiry <= Date.now()) return false
-  const signature = await hmac(secret, `notice-session.${expiry}`)
-  return timingSafeEqual(token.slice(dot + 1), signature)
-}
-
 const loginAttempts = new Map<string, { fails: number; lockedUntil: number }>()
 
 export function loginGate(ip: string): Response | null {
+  const now = Date.now()
   const state = loginAttempts.get(ip)
-  if (state && state.lockedUntil > Date.now()) {
-    const retryAfter = Math.ceil((state.lockedUntil - Date.now()) / 1000)
+  if (state && state.lockedUntil <= now) loginAttempts.delete(ip)
+  if (loginAttempts.size > 10000) {
+    for (const [key, entry] of loginAttempts) {
+      if (entry.lockedUntil <= now) loginAttempts.delete(key)
+    }
+  }
+  if (state && state.lockedUntil > now) {
+    const retryAfter = Math.ceil((state.lockedUntil - now) / 1000)
     return jsonResponse(
       { ok: false, error: 'too_many_attempts', retry_after: retryAfter },
       429,

@@ -42,10 +42,28 @@ export const onRequestPut = async (context: {
   const key = decodeURIComponent(context.params.key)
   if (!KEY_RE.test(key)) return fail('key 格式不正确')
 
-  const length = Number(context.request.headers.get('content-length') || '0')
-  if (!length || length > MAX_VALUE_BYTES) return fail('数据为空或超过 10MB 上限')
-
-  const value = await context.request.text()
+  const reader = context.request.body?.getReader()
+  if (!reader) return fail('数据为空或超过 10MB 上限')
+  const chunks: Uint8Array[] = []
+  let size = 0
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > MAX_VALUE_BYTES) {
+      await reader.cancel().catch(() => {})
+      return fail('数据为空或超过 10MB 上限')
+    }
+    chunks.push(value)
+  }
+  if (!size) return fail('数据为空或超过 10MB 上限')
+  const bytes = new Uint8Array(size)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  const value = new TextDecoder().decode(bytes)
 
   // 单语句原子 upsert（user_data 主键 (user_id, key)，Postgres/SQLite 两方言通用——spec FR-010）
   const db = getDb(context.env)

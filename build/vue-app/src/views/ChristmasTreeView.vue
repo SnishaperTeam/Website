@@ -10,6 +10,7 @@ import {
   markTreeMine,
   myTrees,
   removeTreeMine,
+  xmasHeaders,
   type ChristmasOrnament,
   type ChristmasTreeData,
 } from '@/data/christmas'
@@ -84,7 +85,9 @@ async function load() {
   loading.value = true
   notFound.value = false
   try {
-    tree.value = await apiRequest<ChristmasTreeData>(`/api/christmas/trees/${code.value}`)
+    tree.value = await apiRequest<ChristmasTreeData>(`/api/christmas/trees/${code.value}`, {
+      headers: xmasHeaders(),
+    })
     isMine.value = tree.value.mine || myTrees().includes(code.value)
   } catch {
     notFound.value = true
@@ -100,7 +103,10 @@ async function deleteTree() {
   if (!window.confirm('确定删除这棵圣诞树？树上的所有礼物和留言都会一起消失。')) return
   deletingTree.value = true
   try {
-    await apiRequest(`/api/christmas/trees/${code.value}`, { method: 'DELETE' })
+    await apiRequest(`/api/christmas/trees/${code.value}`, {
+      method: 'DELETE',
+      headers: xmasHeaders(),
+    })
     removeTreeMine(code.value)
     router.push('/christmas')
   } catch (e) {
@@ -118,6 +124,7 @@ async function renameTree() {
   try {
     const data = await apiRequest<{ ok: boolean; name: string | null }>(`/api/christmas/trees/${code.value}`, {
       method: 'PATCH',
+      headers: xmasHeaders(),
       body: JSON.stringify({ name: name.trim() }),
     })
     tree.value.name = data.name
@@ -132,7 +139,10 @@ async function removeOrnament(id: string) {
   if (!window.confirm('把这枚礼物从树上撤下来？')) return
   removing.value = id
   try {
-    await apiRequest(`/api/christmas/ornaments/${id}`, { method: 'DELETE' })
+    await apiRequest(`/api/christmas/ornaments/${id}`, {
+      method: 'DELETE',
+      headers: xmasHeaders(),
+    })
     if (tree.value) {
       tree.value.ornaments = tree.value.ornaments.filter((o) => o.id !== id)
     }

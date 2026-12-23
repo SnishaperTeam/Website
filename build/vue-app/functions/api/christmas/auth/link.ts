@@ -1,18 +1,10 @@
 import { getDb } from '../../../_shared/db'
 import { fail, json, type Env } from '../../../_shared/types'
-import { bearerToken, verifyChristmasJwt, xmasTokenOf } from '../_shared/owner'
-import { verifyJwt } from '../../../_shared/crypto'
+import { resolveMainUserId, verifyChristmasJwt, xmasTokenOf } from '../_shared/owner'
 
 // POST /api/christmas/auth/link → 主站登录 + 圣诞账号同时在线时，把圣诞账号及名下的树合并到主站账号
 export const onRequestPost = async (context: { request: Request; env: Env }) => {
-  const mainPayload = await verifyJwt(bearerToken(context.request), context.env.JWT_SECRET)
-  let mainId: string | null = null
-  if (mainPayload) {
-    const row = await getDb(context.env).prepare('SELECT id, banned FROM users WHERE id = ?')
-      .bind(mainPayload.sub)
-      .first<{ id: string; banned: number }>()
-    if (row && !row.banned) mainId = row.id
-  }
+  const mainId = await resolveMainUserId(context.request, context.env)
   const accountId = await verifyChristmasJwt(xmasTokenOf(context.request), context.env)
   if (!mainId || !accountId) return fail('需要主站登录和圣诞账号同时在线', 401)
 

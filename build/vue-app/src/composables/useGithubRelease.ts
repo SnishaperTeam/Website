@@ -27,21 +27,19 @@ export interface GithubReleaseState {
   fetchRelease: () => Promise<void>
 }
 
-export function useGithubRelease(repo: string, workerBase: string): GithubReleaseState {
-  const release = ref<Release | null>(null)
+function useGithubData<T>(url: string) {
+  const data = ref<T | null>(null)
   const loading = ref(true)
   const error = ref<string | null>(null)
 
-  const fetchRelease = async () => {
+  const fetchData = async () => {
     loading.value = true
     error.value = null
     try {
-      const res = await fetch(`${workerBase}/api/latest?repo=${encodeURIComponent(repo)}`, {
-        headers: { Accept: 'application/json' },
-      })
+      const res = await fetch(url, { headers: { Accept: 'application/json' } })
       const json = await res.json()
       if (!json.ok) throw new Error(json.error || `HTTP ${res.status}`)
-      release.value = json.data
+      data.value = json.data
     } catch (e) {
       error.value = (e as Error).message
     } finally {
@@ -49,9 +47,15 @@ export function useGithubRelease(repo: string, workerBase: string): GithubReleas
     }
   }
 
-  onMounted(fetchRelease)
+  onMounted(fetchData)
+  return { data, loading, error, fetchData }
+}
 
-  return { release, loading, error, fetchRelease }
+export function useGithubRelease(repo: string, workerBase: string): GithubReleaseState {
+  const { data, loading, error, fetchData } = useGithubData<Release>(
+    `${workerBase}/api/latest?repo=${encodeURIComponent(repo)}`,
+  )
+  return { release: data, loading, error, fetchRelease: fetchData }
 }
 
 export interface GithubReleasesState {
@@ -62,30 +66,10 @@ export interface GithubReleasesState {
 }
 
 export function useGithubReleases(repo: string, workerBase: string, limit = 8): GithubReleasesState {
-  const releases = ref<Release[] | null>(null)
-  const loading = ref(true)
-  const error = ref<string | null>(null)
-
-  const fetchReleases = async () => {
-    loading.value = true
-    error.value = null
-    try {
-      const res = await fetch(`${workerBase}/api/releases?repo=${encodeURIComponent(repo)}&limit=${limit}`, {
-        headers: { Accept: 'application/json' },
-      })
-      const json = await res.json()
-      if (!json.ok) throw new Error(json.error || `HTTP ${res.status}`)
-      releases.value = json.data
-    } catch (e) {
-      error.value = (e as Error).message
-    } finally {
-      loading.value = false
-    }
-  }
-
-  onMounted(fetchReleases)
-
-  return { releases, loading, error, fetchReleases }
+  const { data, loading, error, fetchData } = useGithubData<Release[]>(
+    `${workerBase}/api/releases?repo=${encodeURIComponent(repo)}&limit=${limit}`,
+  )
+  return { releases: data, loading, error, fetchReleases: fetchData }
 }
 
 export interface RepoMeta {
@@ -105,30 +89,10 @@ export interface GithubRepoState {
 }
 
 export function useGithubRepo(repo: string, workerBase: string): GithubRepoState {
-  const repoMeta = ref<RepoMeta | null>(null)
-  const loading = ref(true)
-  const error = ref<string | null>(null)
-
-  const fetchRepoMeta = async () => {
-    loading.value = true
-    error.value = null
-    try {
-      const res = await fetch(`${workerBase}/api/repo?repo=${encodeURIComponent(repo)}`, {
-        headers: { Accept: 'application/json' },
-      })
-      const json = await res.json()
-      if (!json.ok) throw new Error(json.error || `HTTP ${res.status}`)
-      repoMeta.value = json.data
-    } catch (e) {
-      error.value = (e as Error).message
-    } finally {
-      loading.value = false
-    }
-  }
-
-  onMounted(fetchRepoMeta)
-
-  return { repoMeta, loading, error, fetchRepoMeta }
+  const { data, loading, error, fetchData } = useGithubData<RepoMeta>(
+    `${workerBase}/api/repo?repo=${encodeURIComponent(repo)}`,
+  )
+  return { repoMeta: data, loading, error, fetchRepoMeta: fetchData }
 }
 
 export function officialReleases(releases: Release[] | null, count = 3): Release[] {

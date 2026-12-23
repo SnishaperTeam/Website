@@ -592,6 +592,7 @@ main {
 .flex-wrap { flex-wrap: wrap; }
 .items-center { align-items: center; }
 .justify-between { justify-content: space-between; }
+.mx-auto { margin-left: auto; margin-right: auto; }
 .text-center { text-align: center; }
 .text-dim { color: var(--color-text-dim); }
 .text-faint { color: var(--color-text-faint); }

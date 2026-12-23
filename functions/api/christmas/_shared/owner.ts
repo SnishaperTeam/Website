@@ -30,17 +30,33 @@ export async function verifyChristmasJwt(token: string, env: Env): Promise<strin
   return payload.sub
 }
 
-export async function resolveOwner(request: Request, env: Env): Promise<ChristmasOwner | null> {
+export async function resolveMainUserId(request: Request, env: Env): Promise<string | null> {
   const main = bearerToken(request)
-  if (main) {
-    const payload = await verifyJwt(main, env.JWT_SECRET)
-    if (payload) {
-      const row = await getDb(env).prepare('SELECT id, banned FROM users WHERE id = ?')
-        .bind(payload.sub)
-        .first<{ id: string; banned: number }>()
-      if (row && !row.banned) return { type: 'main', id: row.id }
-    }
+  if (!main) return null
+  const payload = await verifyJwt(main, env.JWT_SECRET)
+  if (!payload?.sub) return null
+  const db = getDb(env)
+  if (payload.jti) {
+    const device = await db.prepare('SELECT id FROM devices WHERE id = ? AND user_id = ?')
+      .bind(payload.jti, payload.sub)
+      .first()
+    if (!device) return null
   }
+  const row = await db.prepare('SELECT id, banned, session_epoch FROM users WHERE id = ?')
+    .bind(payload.sub)
+    .first<{ id: string; banned: number; session_epoch: number }>()
+  if (!row || row.banned) return null
+  if (payload.epoch !== undefined) {
+    if (payload.epoch !== row.session_epoch) return null
+  } else if (row.session_epoch !== 0) {
+    return null
+  }
+  return row.id
+}
+
+export async function resolveOwner(request: Request, env: Env): Promise<ChristmasOwner | null> {
+  const mainId = await resolveMainUserId(request, env)
+  if (mainId) return { type: 'main', id: mainId }
   const accountId = await verifyChristmasJwt(xmasTokenOf(request), env)
   if (!accountId) return null
   const account = await getDb(env).prepare('SELECT id FROM christmas_accounts WHERE id = ?')

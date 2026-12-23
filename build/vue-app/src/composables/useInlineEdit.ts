@@ -34,7 +34,7 @@ export function keyOf(root: HTMLElement, el: HTMLElement): string {
   const parts: string[] = []
   let cur: HTMLElement | null = el
   while (cur && cur !== root) {
-    const parent = cur.parentElement
+    const parent: HTMLElement | null = cur.parentElement
     if (!parent) break
     const index = Array.from(parent.children).indexOf(cur)
     parts.unshift(`${cur.tagName.toLowerCase()}${stableClass(cur)}@${index}`)

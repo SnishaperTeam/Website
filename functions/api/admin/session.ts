@@ -1,11 +1,10 @@
 import { readBody, str } from '../../_shared/auth'
-import { signJwt } from '../../_shared/crypto'
 import { checkRate, clientIp, rateLimited } from '../../_shared/rateLimit'
 import {
   failJson,
+  issueAdminSession,
   okJson,
   resolveAdmin,
-  verifyAdminCredentials,
   type AdminEnv,
 } from '../../_shared/adminAuth'
 import { toPrivateUser } from '../../_shared/types'
@@ -31,12 +30,8 @@ export const onRequestPost = async (context: { request: Request; env: AdminEnv }
   const password = str(body.password)
   if (!email || !password) return failJson('email_and_password_required', 400)
 
-  const row = await verifyAdminCredentials(email, password, context.env)
-  if (!row) return failJson('invalid_credentials', 401)
+  const session = await issueAdminSession(email, password, context.env)
+  if (!session) return failJson('invalid_credentials', 401)
 
-  // 管理端 JWT 携带 session_epoch（受改密吊销约束）
-  const token = await signJwt({ sub: row.id, email: row.email }, context.env.JWT_SECRET, {
-    epoch: row.session_epoch,
-  })
-  return okJson({ admin: true, token, user: toPrivateUser(row) })
+  return okJson({ admin: true, ...session })
 }

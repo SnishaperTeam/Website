@@ -1,6 +1,6 @@
-import { hashPassword, newSalt, timingSafeEqual, verifyJwt } from './crypto'
+import { hashPassword, newSalt, signJwt, timingSafeEqual, verifyJwt } from './crypto'
 import { getDb } from './db'
-import type { Env, UserRow } from './types'
+import { toPrivateUser, type Env, type UserRow } from './types'
 
 export interface AdminEnv extends Env {
   NOTICE_ADMIN_EMAIL?: string
@@ -46,6 +46,15 @@ export async function verifyAdminCredentials(
       .run()
   }
   return row
+}
+
+export async function issueAdminSession(email: string, password: string, env: AdminEnv) {
+  const row = await verifyAdminCredentials(email, password, env)
+  if (!row) return null
+  const token = await signJwt({ sub: row.id, email: row.email }, env.JWT_SECRET, {
+    epoch: row.session_epoch,
+  })
+  return { token, user: toPrivateUser(row) }
 }
 
 export async function resolveAdmin(request: Request, env: AdminEnv): Promise<UserRow | null> {

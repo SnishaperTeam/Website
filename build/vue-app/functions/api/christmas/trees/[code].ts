@@ -52,7 +52,7 @@ export const onRequestGet = async (context: {
     ornaments: rows.results.map((row) => (
       revealed
         ? { id: row.id, item: row.item, nickname: row.nickname, message: row.message, createdAt: row.created_at }
-        : { id: row.id, item: row.item, nickname: row.nickname, createdAt: row.created_at }
+        : { id: row.id, item: row.item, createdAt: row.created_at }
     )),
   })
 }

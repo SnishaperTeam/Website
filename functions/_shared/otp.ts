@@ -46,19 +46,6 @@ export async function sendOtp(db: D1Database, email: string, purpose: OtpPurpose
   const hash = await codeHash(code, email, purpose, env.JWT_SECRET)
   const expiresAt = now + CODE_TTL
 
-  await db
-    .prepare(
-      `INSERT INTO otp_codes (email, purpose, code_hash, expires_at, attempts, created_at)
-       VALUES (?, ?, ?, ?, 0, ?)
-       ON CONFLICT(email, purpose) DO UPDATE SET
-         code_hash = excluded.code_hash,
-         expires_at = excluded.expires_at,
-         attempts = 0,
-         created_at = excluded.created_at`,
-    )
-    .bind(email, purpose, hash, expiresAt, now)
-    .run()
-
   try {
     await sendMail(
       env.SMTP_USER,
@@ -73,6 +60,19 @@ export async function sendOtp(db: D1Database, email: string, purpose: OtpPurpose
     console.error('otp mail failed', e)
     return fail('验证码邮件发送失败', 502)
   }
+
+  await db
+    .prepare(
+      `INSERT INTO otp_codes (email, purpose, code_hash, expires_at, attempts, created_at)
+       VALUES (?, ?, ?, ?, 0, ?)
+       ON CONFLICT(email, purpose) DO UPDATE SET
+         code_hash = excluded.code_hash,
+         expires_at = excluded.expires_at,
+         attempts = 0,
+         created_at = excluded.created_at`,
+    )
+    .bind(email, purpose, hash, expiresAt, now)
+    .run()
 
   return json({ ok: true })
 }

@@ -4,7 +4,7 @@ import type { D1Database, D1Statement, Env } from './types'
 //   a) Supabase（生产主路径）：SELECT delete_user(?) 数据库函数，函数体单次调用即单事务；
 //   b) 原生 D1 binding：batch 即事务；
 //   c) D1 REST 回退：串行执行——非原子（中途失败留孤儿行），仅本地/应急场景。
-// 删除范围与 supabase/migrations/20261130_security_audit_fixes.sql 的 delete_user 保持一致。
+// 删除范围与 supabase/migrations/20261223_delete_user_christmas.sql 的 delete_user 保持一致。
 export async function deleteUserCascade(
   db: D1Database,
   env: Env,
@@ -26,6 +26,17 @@ export async function deleteUserCascade(
     db.prepare('DELETE FROM devices WHERE user_id = ?').bind(userId),
     db.prepare('DELETE FROM device_login_codes WHERE user_id = ?').bind(userId),
     db.prepare('DELETE FROM user_data WHERE user_id = ?').bind(userId),
+    db.prepare(
+      `DELETE FROM christmas_ornaments WHERE tree_code IN (
+         SELECT code FROM christmas_trees
+         WHERE user_id = ? OR account_id IN (SELECT id FROM christmas_accounts WHERE user_id = ?)
+       )`,
+    ).bind(userId, userId),
+    db.prepare(
+      `DELETE FROM christmas_trees
+       WHERE user_id = ? OR account_id IN (SELECT id FROM christmas_accounts WHERE user_id = ?)`,
+    ).bind(userId, userId),
+    db.prepare('DELETE FROM christmas_accounts WHERE user_id = ?').bind(userId),
     db.prepare('DELETE FROM otp_codes WHERE email = ?').bind(email),
     db.prepare('DELETE FROM users WHERE id = ?').bind(userId),
   ]

@@ -1,6 +1,5 @@
 import { readBody, str } from '../../_shared/auth'
-import { signJwt } from '../../_shared/crypto'
-import { resolveAdmin, verifyAdminCredentials, type AdminEnv } from '../../_shared/adminAuth'
+import { issueAdminSession, resolveAdmin, type AdminEnv } from '../../_shared/adminAuth'
 import {
   jsonResponse,
   loginGate,
@@ -32,16 +31,12 @@ export const onRequestPost = async (context: any): Promise<Response> => {
     return jsonResponse({ ok: false, error: 'email_and_password_required' }, 400)
   }
 
-  const row = await verifyAdminCredentials(email, password, env)
-  if (!row) {
+  const session = await issueAdminSession(email, password, env)
+  if (!session) {
     recordLoginFailure(ip)
     return jsonResponse({ ok: false, error: 'invalid_credentials' }, 401)
   }
 
   recordLoginSuccess(ip)
-  // 管理端 JWT 携带 session_epoch（受改密吊销约束）
-  const token = await signJwt({ sub: row.id, email: row.email }, env.JWT_SECRET, {
-    epoch: row.session_epoch,
-  })
-  return jsonResponse({ ok: true, token, authenticated: true })
+  return jsonResponse({ ok: true, token: session.token, authenticated: true })
 }
