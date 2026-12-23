@@ -21,7 +21,7 @@
     "@iconify-json/mdi": "^1.2.3",
     "@iconify-json/simple-icons": "^1.2.107",
     "@iconify/vue": "^5.0.6",
-    "dompurify": "^3.5.1",
+    "dompurify": "^3.5.2",
     "markdown-it": "^15.1.1",
     "vue": "^3.5.48",
     "vue-router": "^5.7.6"
