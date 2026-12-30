@@ -1,6 +1,6 @@
 {
-  "version": 25,
-  "updated_at": "2026-12-22T05:25:24.183Z",
+  "version": 26,
+  "updated_at": "2026-12-30T14:06:06.645Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,6 +13,20 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
+    },
+    {
+      "id": "release-v1.31.0-beta.3",
+      "title": "SniShaper v1.31.0-beta.3 发布",
+      "title_en": "SniShaper v1.31.0-beta.3 released",
+      "title_ru": "Выпущен SniShaper v1.31.0-beta.3",
+      "body": "SniShaper 的新版本发布了，带来了多项重要更新，包括无头 TUI 与 WebView 页面的功能对齐、TTL SNI 欺骗的支持、SNI 欺骗策略的可编辑性以及系统主机 DNS 解析的支持等。这些更新提高了用户体验和流量路由的灵活性。此外，新版本还修复了多个 bug，改善了性能和安全性。\n\n完整更新日志与下载资产见本次发版页面：https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-beta.3",
+      "body_en": "A new version of SniShaper has been released, featuring several key updates, including parity between the headless TUI and WebView pages, support for TTL SNI spoofing, and exposure of the SNI spoof policy in the rule editor. These updates enhance user experience and traffic routing flexibility. Additionally, this version fixes numerous bugs, improves performance, and strengthens security.\n\nFull release notes and downloadable assets: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-beta.3",
+      "body_ru": "Выпущена новая версия SniShaper, в которой представлены несколько важных обновлений, включая унификацию функций между безголовым TUI и страницами WebView, поддержку TTL SNI-спуфинга, а также редактируемую политику SNI-спуфинга в редакторе правил. Эти обновления улучшают пользовательский опыт и гибкость маршрутизации трафика. Кроме того, в этой версии исправлено множество ошибок, улучшена производительность и укреплена безопасность.\n\nПолные примечания и файлы выпуска: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-beta.3",
+      "level": "info",
+      "published_at": "2026-12-30T14:06:03Z",
+      "link": "https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0-beta.3",
+      "link_text": "查看本次发版说明",
+      "pinned": false
     },
     {
       "id": "release-v1.31.0-beta.2",
