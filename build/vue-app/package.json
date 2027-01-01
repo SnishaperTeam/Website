@@ -19,12 +19,12 @@
   },
   "dependencies": {
     "@iconify-json/mdi": "^1.2.3",
-    "@iconify-json/simple-icons": "^1.2.107",
+    "@iconify-json/simple-icons": "^1.2.108",
     "@iconify/vue": "^5.0.6",
     "dompurify": "^3.5.2",
-    "markdown-it": "^15.1.1",
+    "markdown-it": "^15.2.2",
     "vue": "^3.5.48",
-    "vue-router": "^5.7.6"
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
     "@iconify-json/mingcute": "^1.2.10",
@@ -35,9 +35,9 @@
     "@vue/tsconfig": "^0.9.1",
     "esbuild": "^0.28.2",
     "prettier": "^3.10.3",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vitepress": "^1.6.4"
   },
   "overrides": {
