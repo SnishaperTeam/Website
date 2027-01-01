@@ -1,6 +1,6 @@
 {
-  "version": 26,
-  "updated_at": "2026-12-30T14:06:06.645Z",
+  "version": 27,
+  "updated_at": "2027-01-01T15:03:04.910Z",
   "notices": [
     {
       "id": "welcome-2026-11",
@@ -13,6 +13,20 @@
       "level": "info",
       "published_at": "2026-11-08T11:00:00Z",
       "pinned": true
+    },
+    {
+      "id": "release-v1.31.0",
+      "title": "SniShaper v1.31.0 发布",
+      "title_en": "SniShaper v1.31.0 released",
+      "title_ru": "Выпущен SniShaper v1.31.0",
+      "body": "SniShaper 现在支持 TTL SNI 欺骗和系统主机 DNS 解析，提高了代理的灵活性和安全性。新增了全新的 Wails WebView 桌面应用程序，提供了更流畅的用户体验。规则编辑器现在支持 SNI 欺骗策略，用户可以更好地控制代理设置。\n\n完整更新日志与下载资产见本次发版页面：https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0",
+      "body_en": "SniShaper now supports TTL SNI spoofing and system hosts DNS resolution, improving the proxy's flexibility and security. A new Wails WebView desktop application is available, providing a more seamless user experience. The rule editor now exposes the SNI spoof policy, giving users more control over their proxy settings.\n\nFull release notes and downloadable assets: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0",
+      "body_ru": "SniShaper теперь поддерживает TTL SNI-спуфинг и разрешение DNS через системные хосты, повышая гибкость и безопасность прокси. Доступно новое настольное приложение Wails WebView, обеспечивающее более плавный пользовательский опыт. Редактор правил теперь позволяет настраивать политику SNI-спуфинга, давая пользователям больше контроля над настройками прокси.\n\nПолные примечания и файлы выпуска: https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0",
+      "level": "important",
+      "published_at": "2027-01-01T15:03:02Z",
+      "link": "https://github.com/SnishaperTeam/SniShaper/releases/tag/v1.31.0",
+      "link_text": "查看本次发版说明",
+      "pinned": false
     },
     {
       "id": "release-v1.31.0-beta.3",
